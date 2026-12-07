@@ -473,10 +473,7 @@ export const GoBoard: React.FC<GoBoardProps> = ({
   // on so the overlays return as soon as the temporary tool closes. Scoring's
   // territory layer is derived separately below and remains visible.
   const hasAnalysisOverlay =
-    (isAnalysisMode || tsumegoHintsVisible) &&
-    !isEditMode &&
-    !scoringMode &&
-    !isSelectingRegionOfInterest;
+    (isAnalysisMode || tsumegoHintsVisible) && !isEditMode && !scoringMode && !isSelectingRegionOfInterest;
   const pvOverlayEnabled = hasAnalysisOverlay || forcePvOverlay;
   const boardSize = normalizeBoardSize(board.length, DEFAULT_BOARD_SIZE);
   const hoshiPoints = useMemo(() => getHoshiPoints(boardSize), [boardSize]);

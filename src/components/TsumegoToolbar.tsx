@@ -36,7 +36,7 @@ const placementButtonClass = (active: boolean) =>
   ].join(' ');
 
 const plainButtonClass =
-  'inline-flex min-h-9 items-center gap-1.5 rounded-md border border-[var(--ui-border)] bg-[var(--ui-surface)] px-2.5 text-xs font-semibold text-[var(--ui-text-muted)] transition-colors hover:bg-[var(--ui-surface-2)] hover:text-[var(--ui-text)] touch-manipulation disabled:cursor-not-allowed disabled:opacity-50';
+  'inline-flex min-h-9 items-center gap-1.5 rounded-md border border-[var(--ui-border)] bg-[var(--ui-surface)] px-2.5 text-xs font-semibold text-[var(--ui-text-muted)] transition-colors not-disabled:hover:bg-[var(--ui-surface-2)] not-disabled:hover:text-[var(--ui-text)] touch-manipulation disabled:cursor-not-allowed disabled:opacity-50';
 
 const StoneGlyph: React.FC<{ color: 'black' | 'white' }> = ({ color }) => (
   <span
@@ -216,7 +216,7 @@ export const TsumegoToolbar: React.FC<{ isMobile?: boolean }> = ({ isMobile = fa
           <span>Tsumego / Problem Setup</span>
           <FaChevronDown aria-hidden="true" className="opacity-70" />
           {placementActive && (
-            <span className="rounded bg-[var(--ui-accent-soft)] px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[var(--ui-accent)]">
+            <span className="rounded bg-[var(--ui-accent-soft)] px-1.5 py-0.5 text-[0.625rem] font-bold uppercase tracking-wide text-[var(--ui-accent)]">
               placing
             </span>
           )}
@@ -247,7 +247,7 @@ export const TsumegoToolbar: React.FC<{ isMobile?: boolean }> = ({ isMobile = fa
         </div>
 
         <div className="flex flex-wrap items-center gap-1" role="group" aria-label="Stone placement mode">
-          <span className="text-[10px] font-semibold uppercase tracking-wide text-[var(--ui-text-muted)]">Place</span>
+          <span className="text-[0.625rem] font-semibold uppercase tracking-wide text-[var(--ui-text-muted)]">Place</span>
           {(['black', 'white', 'remove'] as const).map((mode) => {
             const active = tsumegoPlacement === mode;
             return (
@@ -278,7 +278,7 @@ export const TsumegoToolbar: React.FC<{ isMobile?: boolean }> = ({ isMobile = fa
         </button>
 
         <div className="flex flex-wrap items-center gap-1" role="group" aria-label="Board size">
-          <span className="text-[10px] font-semibold uppercase tracking-wide text-[var(--ui-text-muted)]">Board</span>
+          <span className="text-[0.625rem] font-semibold uppercase tracking-wide text-[var(--ui-text-muted)]">Board</span>
           {BOARD_SIZE_OPTIONS.map(({ size, label }) => (
             <button
               key={size}
@@ -294,7 +294,7 @@ export const TsumegoToolbar: React.FC<{ isMobile?: boolean }> = ({ isMobile = fa
         </div>
 
         <div className="flex flex-wrap items-center gap-1" role="group" aria-label="Engine area">
-          <span className="text-[10px] font-semibold uppercase tracking-wide text-[var(--ui-text-muted)]">Area</span>
+          <span className="text-[0.625rem] font-semibold uppercase tracking-wide text-[var(--ui-text-muted)]">Area</span>
           <button
             type="button"
             className={placementButtonClass(isSelectingRegionOfInterest || !!regionOfInterest)}
@@ -310,7 +310,7 @@ export const TsumegoToolbar: React.FC<{ isMobile?: boolean }> = ({ isMobile = fa
               type="button"
               className="inline-flex min-h-9 min-w-9 items-center justify-center rounded-md border border-[var(--ui-border)] bg-[var(--ui-surface)] text-[var(--ui-text-muted)] transition-colors hover:bg-[var(--ui-surface-2)] hover:text-[var(--ui-text)] touch-manipulation"
               onClick={clearArea}
-              aria-label="Clear engine area limit"
+              aria-label="Remove the area limit"
               title="Remove the area limit"
             >
               <FaTimes aria-hidden="true" />
@@ -321,7 +321,7 @@ export const TsumegoToolbar: React.FC<{ isMobile?: boolean }> = ({ isMobile = fa
         <span className="mx-1 hidden h-6 w-px bg-[var(--ui-border)] sm:inline-block" aria-hidden="true" />
 
         <div className="flex flex-wrap items-center gap-1" role="group" aria-label="Who plays next">
-          <span className="text-[10px] font-semibold uppercase tracking-wide text-[var(--ui-text-muted)]">To play</span>
+          <span className="text-[0.625rem] font-semibold uppercase tracking-wide text-[var(--ui-text-muted)]">To play</span>
           {(['black', 'white'] as const).map((player) => (
             <button
               key={player}
@@ -357,7 +357,7 @@ export const TsumegoToolbar: React.FC<{ isMobile?: boolean }> = ({ isMobile = fa
           </button>
           <button
             type="button"
-            className="inline-flex min-h-9 items-center gap-2 rounded-md border border-[var(--ui-accent)] bg-[var(--ui-accent)] px-3 text-xs font-bold text-[var(--ui-accent-contrast)] transition-opacity hover:brightness-110 touch-manipulation disabled:cursor-wait disabled:opacity-70"
+            className="inline-flex min-h-9 items-center gap-2 rounded-md border border-[var(--ui-accent)] bg-[var(--ui-accent)] px-3 text-xs font-bold text-[var(--ui-accent-contrast)] transition-opacity not-disabled:hover:brightness-110 touch-manipulation disabled:cursor-wait disabled:opacity-70"
             onClick={() => void handleSolve()}
             disabled={solverBusy}
             title="Run KataGo on this custom position"
@@ -369,7 +369,7 @@ export const TsumegoToolbar: React.FC<{ isMobile?: boolean }> = ({ isMobile = fa
             type="button"
             className="inline-flex min-h-9 min-w-9 items-center justify-center rounded-md border border-[var(--ui-border)] bg-[var(--ui-surface)] text-[var(--ui-text-muted)] transition-colors hover:bg-[var(--ui-surface-2)] hover:text-[var(--ui-text)] touch-manipulation"
             onClick={closeToolbar}
-            aria-label="Close Tsumego / Problem Setup"
+            aria-label="Close and stop placing stones"
             title="Close and stop placing stones"
           >
             <FaTimes aria-hidden="true" />
@@ -377,7 +377,7 @@ export const TsumegoToolbar: React.FC<{ isMobile?: boolean }> = ({ isMobile = fa
         </div>
       </div>
 
-      <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[var(--ui-text-muted)]">
+      <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[0.6875rem] text-[var(--ui-text-muted)]">
         <span>
           {isSelectingRegionOfInterest
             ? 'Drag a rectangle on the board to limit where the engine may play. Press Esc to cancel.'
@@ -391,14 +391,14 @@ export const TsumegoToolbar: React.FC<{ isMobile?: boolean }> = ({ isMobile = fa
       </div>
 
       {solveError && (
-        <div className="mt-1 rounded border border-[var(--ui-danger,var(--ui-warning))] bg-[var(--ui-surface-2)] px-2 py-1 text-[11px] text-[var(--ui-warning)]" role="alert">
+        <div className="mt-1 rounded border border-[var(--ui-danger,var(--ui-warning))] bg-[var(--ui-surface-2)] px-2 py-1 text-[0.6875rem] text-[var(--ui-warning)]" role="alert">
           {solveError}
         </div>
       )}
 
       {analysis ? (
         <div className="mt-1.5 space-y-1.5" data-tsumego-results="true">
-          <div className="flex flex-wrap items-center gap-2 text-[11px]">
+          <div className="flex flex-wrap items-center gap-2 text-[0.6875rem]">
             <span className="rounded border border-[var(--ui-border)] bg-[var(--ui-surface-2)] px-2 py-1">
               <span className="text-[var(--ui-text-muted)]">Best move </span>
               <strong className="font-mono text-sm text-[var(--ui-text)]">
@@ -421,11 +421,11 @@ export const TsumegoToolbar: React.FC<{ isMobile?: boolean }> = ({ isMobile = fa
           </div>
 
           <div className="flex flex-wrap items-center gap-1.5" aria-label="Top candidate moves">
-            <span className="text-[10px] font-semibold uppercase tracking-wide text-[var(--ui-text-muted)]">Top candidates</span>
+            <span className="text-[0.625rem] font-semibold uppercase tracking-wide text-[var(--ui-text-muted)]">Top candidates</span>
             {topCandidates.map((move, index) => (
               <span
                 key={`${move.x},${move.y},${index}`}
-                className="inline-flex items-center gap-1.5 rounded border border-[var(--ui-border)] bg-[var(--ui-surface-2)] px-2 py-0.5 font-mono text-[11px] text-[var(--ui-text)]"
+                className="inline-flex items-center gap-1.5 rounded border border-[var(--ui-border)] bg-[var(--ui-surface-2)] px-2 py-0.5 font-mono text-[0.6875rem] text-[var(--ui-text)]"
                 title={`${move.visits} visits, Black win rate ${formatCandidateWinRate(move.winRate)}, score ${formatCandidateScore(move.scoreLead)}`}
               >
                 <span className="text-[var(--ui-accent)]">#{index + 1}</span>
@@ -434,14 +434,14 @@ export const TsumegoToolbar: React.FC<{ isMobile?: boolean }> = ({ isMobile = fa
                 <span className="text-[var(--ui-text-muted)]">{formatCandidateScore(move.scoreLead)}</span>
               </span>
             ))}
-            {topCandidates.length === 0 && <span className="text-[11px] text-[var(--ui-text-muted)]">No candidate moves returned.</span>}
-            <span className="text-[10px] text-[var(--ui-text-muted)]">
+            {topCandidates.length === 0 && <span className="text-[0.6875rem] text-[var(--ui-text-muted)]">No candidate moves returned.</span>}
+            <span className="text-[0.625rem] text-[var(--ui-text-muted)]">
               {tsumegoHintsVisible ? 'Shown as labelled circles on the board.' : 'Use Show hints to draw them on the board.'}
             </span>
           </div>
         </div>
       ) : (
-        <div className="mt-1 text-[11px] text-[var(--ui-text-muted)]">
+        <div className="mt-1 text-[0.6875rem] text-[var(--ui-text-muted)]">
           {isMobile ? '' : 'Compose the position, choose who plays next, then press Solve.'}
         </div>
       )}

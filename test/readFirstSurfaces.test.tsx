@@ -81,7 +81,9 @@ describe('every surface that names an engine move asks the same gate', () => {
     const board = readFileSync('src/components/GoBoard.tsx', 'utf8');
     // `hidesAnswer` gates the top-move hints and the territory swing.
     expect(board).toContain('const hidesAnswer = punishQuizArmed || drillAsking || readFirstHides;');
-    expect(board).toContain('const shouldShowPolicy = settings.analysisShowPolicy && !boardWithholdsAnswer;');
+    expect(board).toContain(
+      'const shouldShowPolicy = settings.analysisShowPolicy && !boardWithholdsAnswer && !tsumegoHintsVisible;'
+    );
     expect(board).toContain('const showOwnership = hasAnalysisOverlay && settings.analysisShowOwnership && !readFirstHides;');
   });
 });

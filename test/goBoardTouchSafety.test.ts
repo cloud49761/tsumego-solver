@@ -17,7 +17,11 @@ describe('GoBoard touch safety', () => {
   it('allows browser pinch zoom in play mode but locks touch behavior while editing', () => {
     const source = readFileSync('src/components/GoBoard.tsx', 'utf8');
 
-    expect(source).toContain("const boardTouchAction = isEditMode || scoringMode || isSelectingRegionOfInterest ? 'none' : 'pan-x pan-y pinch-zoom';");
+    // Touch stays locked while any board tool is taking over points; ordinary
+    // play keeps pinch-zoom. Tsumego placement joins edit / scoring / ROI.
+    expect(source).toMatch(
+      /const boardTouchAction =\s*isEditMode \|\| scoringMode \|\| tsumegoPlacement !== 'off' \|\| isSelectingRegionOfInterest\s*\?\s*'none'\s*:\s*'pan-x pan-y pinch-zoom';/
+    );
     expect(source).toContain('touchAction: boardTouchAction');
     expect(source).not.toContain('select-none touch-none');
   });
@@ -26,7 +30,7 @@ describe('GoBoard touch safety', () => {
     const source = readFileSync('src/components/GoBoard.tsx', 'utf8');
 
     expect(source).toContain(
-      'isAnalysisMode && !isEditMode && !scoringMode && !isSelectingRegionOfInterest;'
+      '(isAnalysisMode || tsumegoHintsVisible) && !isEditMode && !scoringMode && !isSelectingRegionOfInterest;'
     );
     // Overlays must clear when analysis mode is off, even for nodes that still
     // carry cached analysis, and must not need a live continuous search to draw.
