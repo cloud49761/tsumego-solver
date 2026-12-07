@@ -5,6 +5,7 @@ import { GoBoard } from './GoBoard';
 import { AnalysisCommandBar } from './AnalysisCommandBar';
 import { CandidatePvTiles } from './CandidatePvTiles';
 import { EditToolbar } from './EditToolbar';
+import { TsumegoToolbar } from './TsumegoToolbar';
 import { ManualScorePanel } from './ManualScorePanel';
 import type { GameInfoValues, AiConfigValues, TimerConfigValues } from './NewGameModal';
 import { downloadSgfFromTree, formatSgfDate, generateSgfFromTree, getImportedSgfNameFromProperties, parseSgf, type KaTrainSgfExportOptions } from '../utils/sgf';
@@ -3694,22 +3695,25 @@ export const Layout: React.FC = () => {
         <Suspense fallback={<div className="flex h-dvh items-center justify-center ui-text-faint">Loading workspace…</div>}>
           <DesktopDashboard
             board={
-              <div className="relative flex h-full min-h-0 w-full min-w-0">
-                <GoBoard
-                  hoveredMove={activeHoverMove}
-                  onHoverMove={setHoveredMove}
-                  pvUpToMove={pvUpToMove}
-                  onPvScroll={pvOverlayEnabled ? handlePvScroll : undefined}
-                  onPvCommit={pvOverlayEnabled ? handlePvCommit : undefined}
-                  pvScrollHint={pvScrollHint}
-                  uiMode={boardUiMode}
-                  forcePvOverlay={!!activeReportHoverMove && allowExplicitPvPreview}
-                  scoringMode={scoringMode}
-                  scoreTerritory={manualScoreEstimate.territory}
-                  deadStones={manualDeadStones}
-                  onToggleDeadStone={toggleManualDeadStone}
-                  onOpenGameReport={() => setIsGameReportOpen(true)}
-                />
+              <div className="relative flex h-full min-h-0 w-full min-w-0 flex-col">
+                <TsumegoToolbar />
+                <div className="relative flex min-h-0 w-full min-w-0 flex-1">
+                  <GoBoard
+                    hoveredMove={activeHoverMove}
+                    onHoverMove={setHoveredMove}
+                    pvUpToMove={pvUpToMove}
+                    onPvScroll={pvOverlayEnabled ? handlePvScroll : undefined}
+                    onPvCommit={pvOverlayEnabled ? handlePvCommit : undefined}
+                    pvScrollHint={pvScrollHint}
+                    uiMode={boardUiMode}
+                    forcePvOverlay={!!activeReportHoverMove && allowExplicitPvPreview}
+                    scoringMode={scoringMode}
+                    scoreTerritory={manualScoreEstimate.territory}
+                    deadStones={manualDeadStones}
+                    onToggleDeadStone={toggleManualDeadStone}
+                    onOpenGameReport={() => setIsGameReportOpen(true)}
+                  />
+                </div>
               </div>
             }
             boardControls={
@@ -4041,6 +4045,7 @@ export const Layout: React.FC = () => {
                 commandBarVisible={showBoardAnalysisCommandBar}
               />
             )}
+            <TsumegoToolbar isMobile={isMobile} />
             {/* Edit and scoring are mutually exclusive; on mobile the compact score bar
                 docks at the bottom, so hide the bottom Edit launcher while scoring. */}
             {!(isMobile && scoringMode) && (

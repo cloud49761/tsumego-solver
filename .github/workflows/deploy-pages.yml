@@ -45,8 +45,19 @@ jobs:
       - name: Type-check tests
         run: npm run test:typecheck
 
+      # Provides the project-site path (base_path) the deployment is served
+      # from. The repository must have Pages enabled with "GitHub Actions" as
+      # the source; that setting lives outside the workflow.
+      - name: Setup Pages
+        id: pages
+        uses: actions/configure-pages@v5
+
       - name: Build
         run: npm run build
+        env:
+          # Keep Vite's asset URLs under https://cloud49761.github.io/tsumego-solver/
+          # even if a stray BASE_URL is configured on the runner.
+          VITE_BASE_URL: ${{ steps.pages.outputs.base_path }}/
 
       # The Balanced and Strong networks are not in the repository (the strong
       # one is 98 MB). The script downloads them, checks them against the

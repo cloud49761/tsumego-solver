@@ -9,8 +9,17 @@ import { createVersionMetadata } from './src/utils/versionMetadata';
 import { DESKTOP_LAYOUT_MEDIA } from './src/utils/layoutBreakpoints';
 
 // https://vite.dev/config/
+// This fork is published as a project site at
+// https://cloud49761.github.io/tsumego-solver/. The Actions build also reports
+// GITHUB_REPOSITORY, but the literal fallback keeps a local production build
+// on the same subpath; Vite still redirects "/" to it in dev and preview.
+const PROJECT_PAGES_BASE = '/tsumego-solver/';
 const repoName = process.env.GITHUB_REPOSITORY?.split('/')[1];
-const inferredBase = repoName && !repoName.endsWith('.github.io') ? `/${repoName}/` : '/';
+const inferredBase = repoName
+  ? repoName.endsWith('.github.io')
+    ? '/'
+    : `/${repoName}/`
+  : PROJECT_PAGES_BASE;
 const rawBase = process.env.VITE_BASE_URL ?? process.env.BASE_URL ?? inferredBase;
 const normalizedBase = rawBase.startsWith('/') ? rawBase : `/${rawBase}`;
 const base = normalizedBase.endsWith('/') ? normalizedBase : `${normalizedBase}/`;

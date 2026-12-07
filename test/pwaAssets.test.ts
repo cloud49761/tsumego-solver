@@ -18,7 +18,7 @@ function readPngSize(relativePath: string): { width: number; height: number } {
 }
 
 /** The deployment origin, written in index.html, robots.txt and sitemap.xml. */
-const SITE_URL = 'https://sir-teo.github.io/web-katrain/';
+const SITE_URL = 'https://cloud49761.github.io/tsumego-solver/';
 
 describe('PWA assets', () => {
   it('ships PNG install icons for manifest and iOS home-screen installs', () => {
@@ -209,7 +209,7 @@ describe('PWA assets', () => {
 
   it('gives link previews an absolute image, and one origin across all three files', () => {
     /**
-     * `%BASE_URL%` expands to a root-relative "/web-katrain/", and Open Graph
+     * `%BASE_URL%` expands to a root-relative "/tsumego-solver/", and Open Graph
      * requires an absolute URL with a scheme. The page asks for
      * summary_large_image and was handing the scrapers a path they could not
      * resolve, so the card rendered with no image.

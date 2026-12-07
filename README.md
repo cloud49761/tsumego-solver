@@ -4,7 +4,7 @@ A Go study app in the browser, after [KaTrain](https://github.com/sanderland/kat
 KataGo's networks run locally with TensorFlow.js in a Web Worker; there is no
 analysis server. It installs as an offline PWA.
 
-**Live app:** https://sir-teo.github.io/web-katrain/
+**Live app:** https://cloud49761.github.io/tsumego-solver/
 
 ## Features
 

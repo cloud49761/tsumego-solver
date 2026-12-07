@@ -272,6 +272,9 @@ export const GoBoard: React.FC<GoBoardProps> = ({
     playMove,
     isEditMode,
     editTool,
+    tsumegoPlacement,
+    tsumegoHintsVisible,
+    placeTsumegoStone,
     applyEditTool,
     addSegmentMarkup,
     addNodeDrawing,
@@ -311,6 +314,9 @@ export const GoBoard: React.FC<GoBoardProps> = ({
       playMove: state.playMove,
       isEditMode: state.isEditMode,
       editTool: state.editTool,
+      tsumegoPlacement: state.tsumegoPlacement,
+      tsumegoHintsVisible: state.tsumegoHintsVisible,
+      placeTsumegoStone: state.placeTsumegoStone,
       applyEditTool: state.applyEditTool,
       addSegmentMarkup: state.addSegmentMarkup,
       addNodeDrawing: state.addNodeDrawing,
@@ -467,7 +473,10 @@ export const GoBoard: React.FC<GoBoardProps> = ({
   // on so the overlays return as soon as the temporary tool closes. Scoring's
   // territory layer is derived separately below and remains visible.
   const hasAnalysisOverlay =
-    isAnalysisMode && !isEditMode && !scoringMode && !isSelectingRegionOfInterest;
+    (isAnalysisMode || tsumegoHintsVisible) &&
+    !isEditMode &&
+    !scoringMode &&
+    !isSelectingRegionOfInterest;
   const pvOverlayEnabled = hasAnalysisOverlay || forcePvOverlay;
   const boardSize = normalizeBoardSize(board.length, DEFAULT_BOARD_SIZE);
   const hoshiPoints = useMemo(() => getHoshiPoints(boardSize), [boardSize]);
@@ -935,14 +944,24 @@ export const GoBoard: React.FC<GoBoardProps> = ({
   );
 
   const bestHintMoveCoords = useMemo(() => {
-    if (!hasAnalysisOverlay || !settings.analysisShowHints || settings.analysisShowPolicy) return null;
+    const hintsRequested = settings.analysisShowHints || tsumegoHintsVisible;
+    const policyRequested = settings.analysisShowPolicy && !tsumegoHintsVisible;
+    if (!hasAnalysisOverlay || !hintsRequested || policyRequested) return null;
     const best = analysisHintMoves.find((m) => m.order === 0);
     return best ? { x: best.x, y: best.y } : null;
-  }, [analysisHintMoves, hasAnalysisOverlay, settings.analysisShowHints, settings.analysisShowPolicy]);
+  }, [analysisHintMoves, hasAnalysisOverlay, settings.analysisShowHints, settings.analysisShowPolicy, tsumegoHintsVisible]);
 
   const showOwnership = hasAnalysisOverlay && settings.analysisShowOwnership && !readFirstHides;
   const editSetupPlayer: 'black' | 'white' | null =
-    editTool === 'setup-black' ? 'black' : editTool === 'setup-white' ? 'white' : null;
+    editTool === 'setup-black'
+      ? 'black'
+      : editTool === 'setup-white'
+        ? 'white'
+        : tsumegoPlacement === 'black'
+          ? 'black'
+          : tsumegoPlacement === 'white'
+            ? 'white'
+            : null;
   const analysisTerritory =
     showOwnership && visibleAnalysis && (visibleAnalysis.ownershipMode ?? 'root') !== 'none' ? visibleAnalysis.territory : null;
   const parentTerritory =
@@ -999,9 +1018,13 @@ export const GoBoard: React.FC<GoBoardProps> = ({
     treeVersion,
     visibleAnalysis,
   ]);
-  const shouldShowPolicy = settings.analysisShowPolicy && !boardWithholdsAnswer;
+  const shouldShowPolicy = settings.analysisShowPolicy && !boardWithholdsAnswer && !tsumegoHintsVisible;
   const shouldShowHints =
-    hasAnalysisOverlay && !!visibleAnalysis && settings.analysisShowHints && !settings.analysisShowPolicy && !hidesAnswer;
+    hasAnalysisOverlay &&
+    !!visibleAnalysis &&
+    (settings.analysisShowHints || tsumegoHintsVisible) &&
+    !shouldShowPolicy &&
+    !hidesAnswer;
   const canHoverAnalysisMove = hasAnalysisOverlay && !!visibleAnalysis && (shouldShowHints || shouldShowPolicy);
   const hoverMoveMap = useMemo(() => {
     if (!canHoverAnalysisMove || !visibleAnalysis) return null;
@@ -1049,11 +1072,11 @@ export const GoBoard: React.FC<GoBoardProps> = ({
   );
 
   const hoveredStoneMoveNumber = useMemo(() => {
-    if (!hoverFromHoveringPointer || !cursorPt || isEditMode || scoringMode) return null;
+    if (!hoverFromHoveringPointer || !cursorPt || isEditMode || tsumegoPlacement !== 'off' || scoringMode) return null;
     if (!board[cursorPt.y]?.[cursorPt.x]) return null;
     const placedAt = placementGrid[cursorPt.y]?.[cursorPt.x];
     return placedAt != null && placedAt > 0 ? placedAt : null;
-  }, [board, cursorPt, hoverFromHoveringPointer, isEditMode, placementGrid, scoringMode]);
+  }, [board, cursorPt, hoverFromHoveringPointer, isEditMode, placementGrid, scoringMode, tsumegoPlacement]);
 
   /**
    * What that move cost, when we have already analyzed it. KaTrain shows a
@@ -1590,6 +1613,27 @@ export const GoBoard: React.FC<GoBoardProps> = ({
       ctx.restore();
     };
 
+    const drawRemovePreview = (x: number, y: number) => {
+      const d = toDisplay(x, y);
+      const cx = originX + d.x * cellSize;
+      const cy = originY + d.y * cellSize;
+      const r = Math.max(8, cellSize * 0.3);
+      ctx.save();
+      ctx.lineCap = 'round';
+      ctx.lineWidth = Math.max(2, cellSize * 0.05);
+      ctx.strokeStyle = 'rgba(248,113,113,0.95)';
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(cx - r * 0.62, cy - r * 0.62);
+      ctx.lineTo(cx + r * 0.62, cy + r * 0.62);
+      ctx.moveTo(cx + r * 0.62, cy - r * 0.62);
+      ctx.lineTo(cx - r * 0.62, cy + r * 0.62);
+      ctx.stroke();
+      ctx.restore();
+    };
+
     const drawEditPreview = (x: number, y: number) => {
       const d = toDisplay(x, y);
       const cx = originX + d.x * cellSize;
@@ -1651,6 +1695,20 @@ export const GoBoard: React.FC<GoBoardProps> = ({
       ctx.restore();
     };
 
+    if (tsumegoPlacement !== 'off') {
+      // The hover preview is the stone the toolbar is about to place, not the
+      // side to move: while composing a problem those are often different.
+      if (cursorPt) {
+        const existing = board[cursorPt.y]?.[cursorPt.x] ?? null;
+        if (tsumegoPlacement === 'remove') {
+          if (existing) drawRemovePreview(cursorPt.x, cursorPt.y);
+        } else {
+          drawGhost(cursorPt.x, cursorPt.y, tsumegoPlacement, existing === tsumegoPlacement ? 0.25 : 0.68);
+        }
+      }
+      return;
+    }
+
     if (isEditMode) {
       if (editSetupPlayer && cursorPt) {
         const existing = board[cursorPt.y]?.[cursorPt.x] ?? null;
@@ -1706,6 +1764,7 @@ export const GoBoard: React.FC<GoBoardProps> = ({
     activeBranchChildIds,
     settings.showNextMovePreview,
     scoringMode,
+    tsumegoPlacement,
   ]);
 
   useEffect(() => {
@@ -2022,6 +2081,10 @@ export const GoBoard: React.FC<GoBoardProps> = ({
       applyEditTool(pt.x, pt.y);
       return;
     }
+    if (tsumegoPlacement !== 'off') {
+      placeTsumegoStone(pt.x, pt.y);
+      return;
+    }
     if (answerQuizAt(pt)) return;
     tryPlayPoint(pt);
   };
@@ -2031,7 +2094,7 @@ export const GoBoard: React.FC<GoBoardProps> = ({
       cancelTouchGesture(true);
       return;
     }
-    if (scoringMode || isEditMode || isSelectingRegionOfInterest) {
+    if (scoringMode || isEditMode || tsumegoPlacement !== 'off' || isSelectingRegionOfInterest) {
       swipeStartRef.current = null;
       return;
     }
@@ -2095,7 +2158,7 @@ export const GoBoard: React.FC<GoBoardProps> = ({
       return;
     }
 
-    if (uiMode !== 'play' || scoringMode || isEditMode || isSelectingRegionOfInterest) return;
+    if (uiMode !== 'play' || scoringMode || isEditMode || tsumegoPlacement !== 'off' || isSelectingRegionOfInterest) return;
 
     const tapDistance = Math.hypot(endX - start.x, endY - start.y);
     e.preventDefault();
@@ -2144,7 +2207,7 @@ export const GoBoard: React.FC<GoBoardProps> = ({
     // Cmd/Alt-click a stone to jump to the move that placed it. The placement
     // grid numbers real moves only, so resolve the node by played-move count —
     // step-based navigation would misjump when setup stones precede the move.
-    if ((e.metaKey || e.altKey) && !isEditMode && !scoringMode) {
+    if ((e.metaKey || e.altKey) && !isEditMode && tsumegoPlacement === 'off' && !scoringMode) {
       const placedAt = placementGrid[pt.y]?.[pt.x];
       if (placedAt != null && placedAt > 0) {
         const target = findCurrentLineNodeByPlayedMoves(currentNode, placedAt, activeBranchChildIds);
@@ -2162,6 +2225,11 @@ export const GoBoard: React.FC<GoBoardProps> = ({
       // Segment, freehand, and region tools are handled on pointer events.
       if (isSegmentTool || isDrawTool || isRegionTool) return;
       applyEditTool(pt.x, pt.y);
+      return;
+    }
+
+    if (tsumegoPlacement !== 'off') {
+      placeTsumegoStone(pt.x, pt.y);
       return;
     }
 
@@ -2193,6 +2261,25 @@ export const GoBoard: React.FC<GoBoardProps> = ({
     if (e.button !== 0) return;
     boardPointerFocusRef.current = true;
     setIsKeyboardCursorActive(false);
+
+    if (tsumegoPlacement !== 'off' && !scoringMode && !isSelectingRegionOfInterest) {
+      // Free placement for problem setup: one stone per press, no legality,
+      // turn order or capture processing. Suppress the following click so a
+      // press does not place the same stone twice.
+      const pt = eventToInternal(e);
+      if (!pt) return;
+      e.preventDefault();
+      e.stopPropagation();
+      suppressNextClickRef.current = true;
+      try {
+        e.currentTarget.setPointerCapture(e.pointerId);
+      } catch {
+        // Ignore browsers that do not keep capture for this pointer.
+      }
+      setCursorPt(pt);
+      placeTsumegoStone(pt.x, pt.y);
+      return;
+    }
 
     if (isEditMode && !scoringMode && !isSelectingRegionOfInterest) {
       // Freehand pen/highlighter: capture the pointer and record the stroke.
@@ -2265,7 +2352,11 @@ export const GoBoard: React.FC<GoBoardProps> = ({
     if (!pt) return;
     e.preventDefault();
     e.stopPropagation();
-    e.currentTarget.setPointerCapture(e.pointerId);
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch {
+      // Ignore browsers that do not keep capture for this pointer.
+    }
     setRoiDrag({ start: pt, end: pt });
   };
 
@@ -3173,7 +3264,10 @@ export const GoBoard: React.FC<GoBoardProps> = ({
       size,
     };
   }, [cellSize, cursorPt, isKeyboardCursorActive, originX, originY, toDisplay]);
-  const boardTouchAction = isEditMode || scoringMode || isSelectingRegionOfInterest ? 'none' : 'pan-x pan-y pinch-zoom';
+  const boardTouchAction =
+    isEditMode || scoringMode || tsumegoPlacement !== 'off' || isSelectingRegionOfInterest
+      ? 'none'
+      : 'pan-x pan-y pinch-zoom';
   const boardQaString = useMemo(() => boardToQaString(board), [board]);
   const boardStoneCount = useMemo(() => countBoardStones(board), [board]);
   const boardQaProps = currentNode.properties ?? {};
@@ -3198,7 +3292,7 @@ export const GoBoard: React.FC<GoBoardProps> = ({
       <div
         className={[
           'relative shadow-lg rounded-sm select-none shrink-0',
-          isEditMode || scoringMode ? 'cursor-crosshair' : 'cursor-pointer',
+          isEditMode || scoringMode || tsumegoPlacement !== 'off' ? 'cursor-crosshair' : 'cursor-pointer',
         ].join(' ')}
         data-board-snapshot="true"
         data-board-input-mode={isKeyboardCursorActive ? 'keyboard' : 'pointer'}

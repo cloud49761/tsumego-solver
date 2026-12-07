@@ -14,6 +14,7 @@ import {
   type RegionOfInterest,
   type BoardSize,
   type EditTool,
+  type TsumegoPlacementMode,
 } from '../types';
 import { findMistakeNavigationTarget } from '../utils/mistakeNavigation';
 import { applyCapturesInPlace, applySelfCaptureInPlace, boardsEqual, getLiberties, getLegalMoves, isEye, isValidMove } from '../utils/gameLogic';
@@ -213,6 +214,19 @@ interface GameStore extends GameState {
   insertAnchorNodeId: string | null; // Where insert mode started.
   isEditMode: boolean;
   editTool: EditTool;
+  /**
+   * The Tsumego / Problem Setup toolbar's free-placement mode. While this is
+   * not `off`, board clicks place setup stones directly instead of playing a
+   * legal move, so arbitrary life-and-death positions can be composed without
+   * turn alternation, ko or capture rules getting in the way.
+   */
+  tsumegoPlacement: TsumegoPlacementMode;
+  /**
+   * Whether the solved position's candidate moves are drawn on the board.
+   * Off by default: composing a problem should not put the answer on screen,
+   * and a one-shot Solve should not silently switch the app's hint setting on.
+   */
+  tsumegoHintsVisible: boolean;
   copiedBranch: BranchClipboardNode | null;
   editUndoCount: number;
   editRedoCount: number;
@@ -415,6 +429,12 @@ interface GameStore extends GameState {
     reportEveryMs?: number;
     /** Moves the search may not play at the root (KataGo avoidMoves). */
     avoidMoves?: Array<{ x: number; y: number }>;
+    /**
+     * A deliberate one-shot read requested outside analysis mode (the Tsumego
+     * Solve button). Normal automatic triggers stay gated on analysis mode, so
+     * this does not start a live analysis that re-runs after every move.
+     */
+    solveOnce?: boolean;
   }) => Promise<void>;
   analyzeExtra: (mode: 'extra' | 'equalize' | 'sweep' | 'alternative' | 'without-top' | 'stop') => void;
   resetCurrentAnalysis: () => void;
@@ -424,6 +444,19 @@ interface GameStore extends GameState {
   toggleInsertMode: () => void;
   toggleEditMode: () => void;
   setEditTool: (tool: EditTool) => void;
+  /** Turn free stone placement on (with the given stone) or off. */
+  setTsumegoPlacement: (mode: TsumegoPlacementMode) => void;
+  /** Show or hide the solved position's candidate marks on the board. */
+  setTsumegoHintsVisible: (visible: boolean) => void;
+  /**
+   * Place, replace or clear a stone at an intersection while tsumego placement
+   * is active. Bypasses normal move legality entirely.
+   */
+  placeTsumegoStone: (x: number, y: number) => void;
+  /** Choose which side the engine should evaluate as to move. */
+  setCurrentPlayerForSetup: (player: Player) => void;
+  /** Run a forced KataGo read of the current custom position for the Solve button. */
+  solveTsumegoPosition: () => Promise<void>;
   applyEditTool: (x: number, y: number, options?: ApplyEditToolOptions) => void;
   toggleBoardPointMarkup: (x: number, y: number) => void;
   clearCurrentNodeSetupStones: () => void;
@@ -1077,6 +1110,8 @@ export const useGameStore = create<GameStore>((set, get) => ({
   insertAnchorNodeId: null,
   isEditMode: false,
   editTool: 'setup-black',
+  tsumegoPlacement: 'off',
+  tsumegoHintsVisible: false,
   copiedBranch: null,
   editUndoCount: 0,
   editRedoCount: 0,
@@ -1834,6 +1869,75 @@ export const useGameStore = create<GameStore>((set, get) => ({
       isSelectingRegionOfInterest: false,
     })),
 
+  setTsumegoPlacement: (mode) =>
+    set(() => ({
+      // Setup placed through this toolbar is deliberately not "edit mode": the
+      // full markup strip stays out of the way, and the board routes clicks to
+      // setup stones only while this is not `off`.
+      tsumegoPlacement: mode,
+      isEditMode: false,
+      isSelectingRegionOfInterest: false,
+    })),
+
+  setTsumegoHintsVisible: (visible) => set({ tsumegoHintsVisible: visible }),
+
+  placeTsumegoStone: (x, y) => {
+    const state = get();
+    if (state.tsumegoPlacement === 'off') return;
+    const boardSize = state.board.length;
+    if (x < 0 || y < 0 || x >= boardSize || y >= boardSize) return;
+    const current = state.board[y]?.[x] ?? null;
+    // Black/White replace a stone of the other colour, and clicking the same
+    // colour again removes it. Remove always clears the point.
+    const next: Player | null =
+      state.tsumegoPlacement === 'remove'
+        ? null
+        : current === state.tsumegoPlacement
+          ? null
+          : state.tsumegoPlacement;
+    if (current === next) return;
+    get().applySetupStones([{ x, y, player: next }]);
+  },
+
+  setCurrentPlayerForSetup: (player) => {
+    set((state) => {
+      const node = state.currentNode;
+      const props = ensureNodeProperties(node);
+      const pl = player === 'black' ? 'B' : 'W';
+      if (node.gameState.currentPlayer === player && props.PL?.[0] === pl) return {};
+      // PL is the SGF property that says who moves next in a setup position;
+      // writing it keeps the choice when the problem is saved and re-opened.
+      props.PL = [pl];
+      node.gameState = { ...node.gameState, currentPlayer: player };
+      node.analysis = null;
+      node.analysisVisitsRequested = 0;
+      clearAnalysisInSubtree(node);
+      return {
+        currentNode: node,
+        currentPlayer: player,
+        board: node.gameState.board,
+        moveHistory: node.gameState.moveHistory,
+        analysisData: null,
+        tsumegoHintsVisible: false,
+        treeVersion: state.treeVersion + 1,
+      };
+    });
+    // Cancel any read of the old side to move; live analysis can re-read it.
+    afterBoardEdit(get);
+  },
+
+  solveTsumegoPosition: async () => {
+    // Clicking Solve is a request to see the answer, so the candidate marks
+    // come on with the result. Editing the position or changing the side to
+    // move turns them back off. Deliberately a one-shot read: turning analysis
+    // mode on here made every later move and setup edit trigger a fresh
+    // KataGo search, which is not what "Solve" promises. The board overlays
+    // come from tsumegoHintsVisible instead, so the app's own analysis mode
+    // and hint preference stay alone.
+    set({ tsumegoHintsVisible: true });
+    await get().runAnalysis({ force: true, solveOnce: true });
+  },
+
   clearCurrentNodeAnnotations: () =>
     set((state) => {
       const props = ensureNodeProperties(state.currentNode);
@@ -2156,6 +2260,9 @@ export const useGameStore = create<GameStore>((set, get) => ({
         capturedBlack: node.gameState.capturedBlack,
         capturedWhite: node.gameState.capturedWhite,
         analysisData: null,
+        // Any change to the position invalidates the solved answer; never
+        // leave last position's candidate marks over the new stones.
+        tsumegoHintsVisible: false,
         treeVersion: state.treeVersion + 1,
       };
     });
@@ -3044,7 +3151,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
 
   runAnalysis: async (opts) => {
       const state = get();
-      if (!state.isAnalysisMode) return;
+      if (!state.isAnalysisMode && !opts?.solveOnce) return;
 
       // Check if current node already has analysis
       const desiredVisits = clampAnalysisVisits(opts?.visits ?? state.settings.katagoVisits);
@@ -5778,6 +5885,8 @@ export const useGameStore = create<GameStore>((set, get) => ({
       insertAnchorNodeId: null,
       isEditMode: false,
       editTool: 'setup-black',
+      tsumegoPlacement: 'off',
+      tsumegoHintsVisible: false,
       isSelfplayToEnd: false,
       setupPositionProgress: null,
       isAiPlaying: false,
@@ -5838,6 +5947,8 @@ export const useGameStore = create<GameStore>((set, get) => ({
       insertAnchorNodeId: null,
       isEditMode: false,
       editTool: 'setup-black',
+      tsumegoPlacement: 'off',
+      tsumegoHintsVisible: false,
       isSelfplayToEnd: false,
       setupPositionProgress: null,
       isAiPlaying: false,

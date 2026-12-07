@@ -88,6 +88,13 @@ export interface AnalysisResult {
 
 export type RegionOfInterest = { xMin: number; xMax: number; yMin: number; yMax: number };
 
+/**
+ * Free placement mode for the Tsumego / Problem Setup toolbar. `off` lets the
+ * board handle normal play; the other values place that stone on the next
+ * intersection clicked, with `remove` clearing the point instead.
+ */
+export type TsumegoPlacementMode = 'off' | 'black' | 'white' | 'remove';
+
 export type EditTool =
   | 'setup-black'
   | 'setup-white'

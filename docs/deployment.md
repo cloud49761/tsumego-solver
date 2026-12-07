@@ -7,7 +7,9 @@ dates), which production clients poll to offer updates.
 ## Base path
 
 `vite.config.ts` takes the base from `VITE_BASE_URL`, then `BASE_URL`, then the
-repository name in `GITHUB_REPOSITORY`, then `/`. For another subdirectory:
+repository name in `GITHUB_REPOSITORY`, then the project-site path
+`/tsumego-solver/` (this fork is published at
+https://cloud49761.github.io/tsumego-solver/). For another subdirectory:
 
 ```sh
 VITE_BASE_URL=/my/path/ npm run build
@@ -21,7 +23,7 @@ then fetches the model tiers into `dist/` and publishes it. `ci.yml` runs
 `verify` and the viewport suite on pull requests and pushes to `main`; it does
 not block the deploy. See [Gates and parity](parity.md).
 
-Live: https://sir-teo.github.io/web-katrain/
+Live: https://cloud49761.github.io/tsumego-solver/
 
 ## Headers
 
