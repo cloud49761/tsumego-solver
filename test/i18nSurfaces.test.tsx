@@ -214,7 +214,7 @@ describe('translated surfaces', () => {
     setStoredLocale('zh');
     const html = renderToStaticMarkup(<FirstRunChooserView onChoose={noop} onSkip={noop} />);
 
-    expect(html).toContain('欢迎使用 Web KaTrain');
+    expect(html).toContain('欢迎使用 Tsumego Solver');
     expect(html).toContain('你对围棋了解多少？');
     expect(html).toContain('围棋新手');
     expect(html).toContain('段位棋手');
@@ -223,7 +223,7 @@ describe('translated surfaces', () => {
     // Test hooks are untouched.
     expect(html).toContain('data-first-run-choice="dan"');
     expect(html).toContain('data-first-run-skip="true"');
-    expect(html).not.toContain('Welcome to Web KaTrain');
+    expect(html).not.toContain('Welcome to Tsumego Solver');
 
     expect(describeFirstRunSettings(getFirstRunOption('new').settings, 'zh')).toBe(
       '已设为简洁界面、教练式分析，并按20级的水平评判着法。可随时在“设置”中更改。'

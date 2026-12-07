@@ -140,7 +140,7 @@ export function clearStoredErrorReport(storage: Storage | null = getSessionStora
 
 export function formatAppErrorReport(report: AppErrorReport): string {
   const lines = [
-    `Web KaTrain diagnostics`,
+    `Tsumego Solver diagnostics`,
     `Version: v${APP_INFO.version}`,
     `Commit: ${APP_INFO.commit}${APP_INFO.commitDate ? ` (${APP_INFO.commitDate})` : ''}`,
     `Repository: ${APP_REPOSITORY_URL}`,

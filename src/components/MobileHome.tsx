@@ -268,7 +268,7 @@ export const MobileHome: React.FC<MobileHomeProps> = ({
         <header className="ui-bar border-b border-[var(--ui-border)] px-3 py-2">
           <div className="flex min-h-11 items-center justify-between gap-3">
             <div className="min-w-0 flex-1">
-              <h2 id="mobile-home-title" className="truncate text-base font-bold text-[var(--ui-text)]">Web KaTrain</h2>
+              <h2 id="mobile-home-title" className="truncate text-base font-bold text-[var(--ui-text)]">Tsumego Solver</h2>
               <div className="truncate text-xs ui-text-muted">
                 {t('home.players', { black: blackName, white: whiteName })}
               </div>

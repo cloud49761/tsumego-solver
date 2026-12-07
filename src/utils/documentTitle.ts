@@ -1,4 +1,4 @@
-export const APP_NAME = 'Web KaTrain';
+export const APP_NAME = 'Tsumego Solver';
 
 /** Longest a name may be before the title elides it. Browsers truncate a tab
     to a few words anyway; the point is to keep the app name from being pushed
@@ -14,7 +14,7 @@ const elide = (value: string): string =>
 /**
  * What the browser tab should say.
  *
- * It said "Web KaTrain" and nothing else, for every game and every tab. This
+ * It said "Tsumego Solver" and nothing else, for every game and every tab. This
  * app invites having several open -- a game under review, a bot game, a
  * position being drilled -- and they were indistinguishable in the tab strip.
  *

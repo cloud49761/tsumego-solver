@@ -1,4 +1,4 @@
-export const APP_REPOSITORY_URL = 'https://github.com/Sir-Teo/web-katrain';
+export const APP_REPOSITORY_URL = 'https://github.com/cloud49761/tsumego-solver';
 
 interface VersionMetadata {
   name: string;
@@ -21,7 +21,7 @@ export function createVersionMetadata({
   buildDate: string;
 }): VersionMetadata {
   return {
-    name: 'Web KaTrain',
+    name: 'Tsumego Solver',
     version,
     gitHash: commit,
     commitDate,

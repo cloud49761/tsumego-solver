@@ -142,7 +142,7 @@ export class AppErrorBoundary extends React.Component<AppErrorBoundaryProps, App
                   unexpected error misreads it: nothing is broken and reloading
                   fixes it. */}
               <h1 id={FALLBACK_TITLE_ID} className="text-lg font-semibold">
-                {staleBuild ? 'Web KaTrain has been updated' : 'Web KaTrain hit an unexpected error'}
+                {staleBuild ? 'Tsumego Solver has been updated' : 'Tsumego Solver hit an unexpected error'}
               </h1>
               <p className="mt-2 text-sm text-[var(--ui-text-muted)]">
                 {staleBuild

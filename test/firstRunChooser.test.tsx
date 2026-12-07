@@ -16,7 +16,7 @@ describe('FirstRunChooser', () => {
     expect(html).toContain('aria-modal="true"');
     expect(html).toContain('aria-labelledby="first-run-title"');
     expect(html).toContain('aria-describedby="first-run-description"');
-    expect(html).toContain('Welcome to Web KaTrain');
+    expect(html).toContain('Welcome to Tsumego Solver');
     for (const option of FIRST_RUN_OPTIONS) {
       expect(html).toContain(`data-first-run-choice="${option.choice}"`);
       expect(html).toContain(getFirstRunOptionText(option.choice).title);
@@ -36,7 +36,7 @@ describe('FirstRunChooser', () => {
 
     expect(html).toContain('data-first-run-chooser="reopened"');
     expect(html).toContain('Choose your level');
-    expect(html).not.toContain('Welcome to Web KaTrain');
+    expect(html).not.toContain('Welcome to Tsumego Solver');
     expect(html).toContain('>Cancel</button>');
     expect(html).toContain('aria-label="Close without changing anything"');
   });

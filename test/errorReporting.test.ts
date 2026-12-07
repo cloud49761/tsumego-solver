@@ -42,10 +42,10 @@ describe('app error reporting', () => {
     expect(report.occurredAt).toBe('2026-05-31T12:00:00.000Z');
 
     const formatted = formatAppErrorReport(report);
-    expect(formatted).toContain('Web KaTrain diagnostics');
+    expect(formatted).toContain('Tsumego Solver diagnostics');
     expect(formatted).toContain('Version: v');
     expect(formatted).toContain('Commit:');
-    expect(formatted).toContain('Repository: https://github.com/Sir-Teo/web-katrain');
+    expect(formatted).toContain('Repository: https://github.com/cloud49761/tsumego-solver');
     expect(formatted).toContain('Type: react-render');
     expect(formatted).toContain('React component stack:');
     expect(formatted).toContain('at GoBoard');

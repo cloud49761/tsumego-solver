@@ -27,7 +27,7 @@ const ko: Catalog = {
   'moveQuality.heading.mistake': '실착',
   'moveQuality.heading.blunder': '악수',
 
-  'firstRun.title.welcome': 'Web KaTrain에 오신 것을 환영합니다',
+  'firstRun.title.welcome': 'Tsumego Solver에 오신 것을 환영합니다',
   'firstRun.title.reopened': '기력 선택',
   'firstRun.closeLabel.welcome': '첫 질문 건너뛰기',
   'firstRun.closeLabel.reopened': '아무것도 바꾸지 않고 닫기',

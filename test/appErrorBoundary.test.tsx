@@ -47,7 +47,7 @@ describe('AppErrorBoundary', () => {
     const html = renderWith({ report: report('Cannot read properties of undefined') });
 
     expect(html).toContain('data-app-error-boundary="true"');
-    expect(html).toContain('Web KaTrain hit an unexpected error');
+    expect(html).toContain('Tsumego Solver hit an unexpected error');
     expect(html).toContain('Cannot read properties of undefined');
     expect(html).toContain('Reload app');
     expect(html).toContain('Copy diagnostics');
@@ -62,7 +62,7 @@ describe('AppErrorBoundary', () => {
       report: report('Failed to fetch dynamically imported module: /assets/index-a1b2c3.js'),
     });
 
-    expect(html).toContain('Web KaTrain has been updated');
+    expect(html).toContain('Tsumego Solver has been updated');
     expect(html).not.toContain('hit an unexpected error');
     expect(html).toContain('Reload to pick it up.');
   });

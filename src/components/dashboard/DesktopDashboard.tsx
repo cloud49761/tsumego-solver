@@ -638,7 +638,7 @@ export const DesktopDashboard: React.FC<DesktopDashboardProps> = (props) => {
               no h1 at all, so heading-based navigation had nothing to land on.
               .brand-name sets font-size/weight explicitly and Preflight zeroes
               heading margins, so this renders identically. */}
-          <h1 className="brand-name">Web <b>KaTrain</b></h1>
+          <h1 className="brand-name">Tsumego <b>Solver</b></h1>
         </div>
         <div className="header-divider" />
         <div className="iconcluster" id="wk-file-actions">
@@ -1497,7 +1497,7 @@ export const DesktopDashboard: React.FC<DesktopDashboardProps> = (props) => {
             <Icon name="keyboard" size={14} /><span className="mi-label">Keyboard shortcuts</span>
           </button>
           <button type="button" className="menu-item" onClick={() => { const trigger = popTriggerRef.current; closePop(); onAbout(trigger); }}>
-            <Icon name="info" size={14} /><span className="mi-label">About Web KaTrain</span>
+            <Icon name="info" size={14} /><span className="mi-label">About Tsumego Solver</span>
           </button>
           <div className="menu-divider" />
           <a

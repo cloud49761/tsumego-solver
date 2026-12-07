@@ -1167,7 +1167,7 @@ export function buildCommandPaletteCommands(ctx: CommandPaletteContext): Command
     },
     {
       id: 'about',
-      label: 'About Web KaTrain',
+      label: 'About Tsumego Solver',
       category: 'Help & Settings',
       run: () => openSimpleModal(() => setIsAboutOpen(true)),
       keywords: ['version', 'build'],

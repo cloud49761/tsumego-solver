@@ -9,7 +9,7 @@ type EngineDiagnosticInput = {
 
 export function formatEngineErrorReport(input: EngineDiagnosticInput): string {
   return [
-    'Web KaTrain engine error',
+    'Tsumego Solver engine error',
     `Status: ${input.status}`,
     `Requested backend: ${input.requestedBackend}`,
     `Active backend: ${input.activeBackend}`,

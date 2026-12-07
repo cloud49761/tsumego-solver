@@ -31,7 +31,7 @@ export const en = {
   'moveQuality.heading.mistake': 'Mistakes',
   'moveQuality.heading.blunder': 'Blunders',
 
-  'firstRun.title.welcome': 'Welcome to Web KaTrain',
+  'firstRun.title.welcome': 'Welcome to Tsumego Solver',
   'firstRun.title.reopened': 'Choose your level',
   'firstRun.closeLabel.welcome': 'Skip the welcome question',
   'firstRun.closeLabel.reopened': 'Close without changing anything',

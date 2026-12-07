@@ -158,7 +158,7 @@ export const PwaInstallBanner: React.FC = () => {
         ? <FaRedo size={13} />
         : <FaWifi size={13} />;
   const title = isInstall
-    ? 'Install Web KaTrain'
+    ? 'Install Tsumego Solver'
     : isIosInstall
       ? 'Install on iPhone or iPad'
       : isUpdate

@@ -1374,7 +1374,7 @@ export const Layout: React.FC = () => {
       }
     }
 
-    // 3) File handler — files opened via the OS ("Open with Web KaTrain").
+    // 3) File handler - files opened via the OS ("Open with Tsumego Solver").
     const launchQueue = (window as Window & {
       launchQueue?: { setConsumer: (consumer: (params: { files?: Array<{ getFile: () => Promise<File> }> }) => void) => void };
     }).launchQueue;
@@ -3090,7 +3090,7 @@ export const Layout: React.FC = () => {
   /**
    * Name the tab after the game in it. Several of these are usually open at
    * once -- a review, a bot game, a drill -- and every one of them said just
-   * "Web KaTrain". PB/PW are read raw rather than through the Black/White
+   * "Tsumego Solver". PB/PW are read raw rather than through the Black/White
    * fallbacks above, so an unnamed game falls back to the app name instead of
    * labelling every empty board "Black vs White".
    */
@@ -3260,7 +3260,7 @@ export const Layout: React.FC = () => {
           const stale = isStaleBuildError(message);
           toast(
             stale
-              ? 'Web KaTrain has been updated. Reload to open this.'
+              ? 'Tsumego Solver has been updated. Reload to open this.'
               : 'That panel could not be opened. Reload to try again.',
             stale ? 'info' : 'error'
           );
@@ -3957,7 +3957,7 @@ export const Layout: React.FC = () => {
         >
           {/* The mobile shell has no visible app title to promote, so the page's
               top-level heading is screen-reader only. */}
-          <h1 className="sr-only">Web KaTrain</h1>
+          <h1 className="sr-only">Tsumego Solver</h1>
           {topBarOpen && !focusMode && (
             <TopControlBar
               settings={settings}

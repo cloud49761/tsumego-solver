@@ -14,7 +14,7 @@ describe('DesktopDashboard', () => {
     expect(source).toContain('rel="noopener noreferrer"');
     expect(source).toContain('<Icon name="bug" />');
     expect(icons).toContain('bug:');
-    expect(APP_ISSUE_REPORT_URL).toBe('https://github.com/Sir-Teo/web-katrain/issues/new/choose');
+    expect(APP_ISSUE_REPORT_URL).toBe('https://github.com/cloud49761/tsumego-solver/issues/new/choose');
   });
 
   it('reads every prop it declares', () => {

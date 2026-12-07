@@ -1220,7 +1220,7 @@ export const LibraryPanel: React.FC<LibraryPanelProps> = ({
   const handleBackupLibrary = () => {
     try {
       const blob = new Blob([createLibraryBackup(items)], { type: 'application/json' });
-      if (!downloadBlobFile(blob, `webkatrain-library-${new Date().toISOString().slice(0, 10)}.json`)) {
+      if (!downloadBlobFile(blob, `tsumego-solver-library-${new Date().toISOString().slice(0, 10)}.json`)) {
         onToast('Failed to start library backup download.', 'error');
         return;
       }
@@ -1249,7 +1249,7 @@ export const LibraryPanel: React.FC<LibraryPanelProps> = ({
         onToast('No SGF files to export.', 'info');
         return;
       }
-      downloadBlob(blob, `webkatrain-library-${new Date().toISOString().slice(0, 10)}.zip`);
+      downloadBlob(blob, `tsumego-solver-library-${new Date().toISOString().slice(0, 10)}.zip`);
       const cardsNote = practiceCardCount > 0
         ? ` with ${practiceCardCount} practice card${practiceCardCount === 1 ? '' : 's'}`
         : '';
@@ -1389,7 +1389,7 @@ export const LibraryPanel: React.FC<LibraryPanelProps> = ({
         onToast('No files selected to export.', 'info');
         return;
       }
-      downloadBlob(blob, `webkatrain-selection-${new Date().toISOString().slice(0, 10)}.zip`);
+      downloadBlob(blob, `tsumego-solver-selection-${new Date().toISOString().slice(0, 10)}.zip`);
       onToast(`Exported ${fileCount} selected SGF file${fileCount === 1 ? '' : 's'} as ZIP.`, 'success');
     } catch {
       onToast('Failed to export selected items.', 'error');

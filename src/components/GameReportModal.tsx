@@ -2021,7 +2021,7 @@ export const GameReportModal: React.FC<GameReportModalProps> = ({ onClose, setRe
             <div className="pdf-page">
               <div className="flex items-start justify-between gap-6">
                 <div>
-                  <div className="pdf-cover-subtitle">Web KaTrain · Game report</div>
+                  <div className="pdf-cover-subtitle">Tsumego Solver · Game report</div>
                   <div className="pdf-cover-title pdf-title">Game Analysis Summary</div>
                   <div className="mt-2 text-sm font-semibold text-slate-700">
                     {playerNames.black} vs {playerNames.white}

@@ -311,7 +311,7 @@ export function buildPhotoBoardSetupSgf({
     'GM[1]',
     'FF[4]',
     'CA[UTF-8]',
-    'AP[web-KaTrain:photo-board]',
+    'AP[Tsumego Solver:photo-board]',
     `SZ[${boardSize}]`,
     `KM[${Number.isFinite(komi) ? komi : 6.5}]`,
     `PL[${playerToSgf(nextPlayer)}]`,

@@ -260,12 +260,12 @@ describe('modal accessibility semantics', () => {
     const source = readFileSync('src/components/AboutDialog.tsx', 'utf8');
 
     // Its visible heading is the product name, which suits the panel but made
-    // the dialog announce as "Web KaTrain" — indistinguishable from the app,
+    // the dialog announce as "Tsumego Solver" — indistinguishable from the app,
     // where Settings, Keyboard Shortcuts, Photo Board and the rest all say
     // what they are. aria-label wins over the labelledby heading, and still
     // contains the visible text, so the visible name is preserved.
-    expect(source).toContain('aria-label="About Web KaTrain"');
+    expect(source).toContain('aria-label="About Tsumego Solver"');
     expect(source).toContain('aria-labelledby="about-title"');
-    expect(source).toContain('>\n              Web KaTrain\n            </h2>');
+    expect(source).toContain('>\n              Tsumego Solver\n            </h2>');
   });
 });

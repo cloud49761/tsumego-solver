@@ -1,4 +1,4 @@
-# Web KaTrain
+# Tsumego Solver
 
 A Go study app in the browser, after [KaTrain](https://github.com/sanderland/katrain).
 KataGo's networks run locally with TensorFlow.js in a Web Worker; there is no

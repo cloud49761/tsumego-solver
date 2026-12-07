@@ -22,7 +22,7 @@ const zhTW: Catalog = {
   'moveQuality.heading.mistake': '失誤',
   'moveQuality.heading.blunder': '惡手',
 
-  'firstRun.title.welcome': '歡迎使用 Web KaTrain',
+  'firstRun.title.welcome': '歡迎使用 Tsumego Solver',
   'firstRun.title.reopened': '選擇你的程度',
   'firstRun.closeLabel.welcome': '略過歡迎問題',
   'firstRun.closeLabel.reopened': '關閉，不做任何變更',

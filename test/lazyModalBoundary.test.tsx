@@ -39,7 +39,7 @@ describe('LazyModalBoundary', () => {
     expect(layout.indexOf('</Suspense>', suspense)).toBeLessThan(close);
 
     // A deploy is news, not a fault.
-    expect(layout).toContain("'Web KaTrain has been updated. Reload to open this.'");
+    expect(layout).toContain("'Tsumego Solver has been updated. Reload to open this.'");
     expect(layout).toContain("stale ? 'info' : 'error'");
   });
 

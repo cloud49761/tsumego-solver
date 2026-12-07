@@ -22,7 +22,7 @@ const ja: Catalog = {
   'moveQuality.heading.mistake': '悪手',
   'moveQuality.heading.blunder': '大悪手',
 
-  'firstRun.title.welcome': 'Web KaTrain へようこそ',
+  'firstRun.title.welcome': 'Tsumego Solver へようこそ',
   'firstRun.title.reopened': '棋力を選んでください',
   'firstRun.closeLabel.welcome': '最初の質問をスキップ',
   'firstRun.closeLabel.reopened': '何も変更せずに閉じる',

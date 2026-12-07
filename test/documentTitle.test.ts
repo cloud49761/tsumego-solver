@@ -12,28 +12,28 @@ describe('the tab says which game it holds', () => {
 
   it('prefers the open file to the players', () => {
     expect(buildDocumentTitle({ fileName: 'Teaching Game', blackName: 'Shusaku' }))
-      .toBe('Teaching Game — Web KaTrain');
+      .toBe('Teaching Game — Tsumego Solver');
   });
 
   it('names a game by its players when no file is open', () => {
     expect(buildDocumentTitle({ blackName: 'Shusaku', whiteName: 'Gennan' }))
-      .toBe('Shusaku vs Gennan — Web KaTrain');
+      .toBe('Shusaku vs Gennan — Tsumego Solver');
   });
 
   it('fills in the missing side rather than dropping it', () => {
-    expect(buildDocumentTitle({ blackName: 'Shusaku' })).toBe('Shusaku vs White — Web KaTrain');
-    expect(buildDocumentTitle({ whiteName: 'Gennan' })).toBe('Black vs Gennan — Web KaTrain');
+    expect(buildDocumentTitle({ blackName: 'Shusaku' })).toBe('Shusaku vs White — Tsumego Solver');
+    expect(buildDocumentTitle({ whiteName: 'Gennan' })).toBe('Black vs Gennan — Tsumego Solver');
   });
 
   it('marks unsaved work the way an editor does', () => {
     expect(buildDocumentTitle({ fileName: 'Teaching Game', dirty: true }))
-      .toBe('• Teaching Game — Web KaTrain');
+      .toBe('• Teaching Game — Tsumego Solver');
     // Nothing to be dirty about when there is nothing to name.
     expect(buildDocumentTitle({ dirty: true })).toBe(APP_NAME);
   });
 
   it('flattens what an SGF can put in a name field', () => {
-    expect(buildDocumentTitle({ fileName: '  Two\n\tLines  ' })).toBe('Two Lines — Web KaTrain');
+    expect(buildDocumentTitle({ fileName: '  Two\n\tLines  ' })).toBe('Two Lines — Tsumego Solver');
   });
 
   it('elides a name long enough to push the app name out of the title', () => {
