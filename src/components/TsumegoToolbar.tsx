@@ -32,7 +32,7 @@ const placementButtonClass = (active: boolean) =>
     'inline-flex min-h-9 items-center gap-1.5 rounded-md border px-2.5 text-xs font-semibold transition-colors touch-manipulation',
     active
       ? 'border-[var(--ui-accent)] bg-[var(--ui-accent-soft)] text-[var(--ui-accent)]'
-      : 'border-[var(--ui-border)] bg-[var(--ui-surface)] text-[var(--ui-text-muted)] hover:bg-[var(--ui-surface-2)] hover:text-[var(--ui-text)]',
+      : 'border-[var(--ui-border)] bg-[var(--ui-surface)] text-[var(--ui-text-muted)] not-disabled:hover:bg-[var(--ui-surface-2)] not-disabled:hover:text-[var(--ui-text)]',
   ].join(' ');
 
 const plainButtonClass =
@@ -98,10 +98,11 @@ export const TsumegoToolbar: React.FC<{ isMobile?: boolean }> = ({ isMobile = fa
     shallow
   );
 
-  // Desktop opens by default because this toolbar is the entry point for
-  // composing a problem. Phones keep it collapsed so its wrapped rows do not
-  // eat the board's height before the player asks for it.
-  const [expanded, setExpanded] = React.useState(!isMobile);
+  // Board first: keep only a slim rail in the layout. Full problem-setup
+  // controls open in a reversible overlay instead of shrinking the board.
+  // Phones and desktop both start collapsed; composing a problem is one click
+  // away without permanently spending board space on wrapped controls.
+  const [expanded, setExpanded] = React.useState(false);
   const [solving, setSolving] = React.useState(false);
   const [solveError, setSolveError] = React.useState<string | null>(null);
   // The analysis that was on screen when Solve was pressed. The search streams
@@ -202,29 +203,6 @@ export const TsumegoToolbar: React.FC<{ isMobile?: boolean }> = ({ isMobile = fa
     }
   };
 
-  if (!expanded) {
-    return (
-      <div className="w-full shrink-0 px-1 pb-1" data-tsumego-toolbar="collapsed">
-        <button
-          type="button"
-          className="inline-flex min-h-9 items-center gap-2 rounded-md border border-[var(--ui-border)] bg-[var(--ui-surface)] px-2.5 text-xs font-semibold text-[var(--ui-text-muted)] transition-colors hover:bg-[var(--ui-surface-2)] hover:text-[var(--ui-text)] touch-manipulation"
-          onClick={() => setExpanded(true)}
-          aria-expanded={false}
-          title="Open Tsumego / Problem Setup"
-        >
-          <FaBrain aria-hidden="true" />
-          <span>Tsumego / Problem Setup</span>
-          <FaChevronDown aria-hidden="true" className="opacity-70" />
-          {placementActive && (
-            <span className="rounded bg-[var(--ui-accent-soft)] px-1.5 py-0.5 text-[0.625rem] font-bold uppercase tracking-wide text-[var(--ui-accent)]">
-              placing
-            </span>
-          )}
-        </button>
-      </div>
-    );
-  }
-
   const sideToMoveWinRate =
     typeof analysis?.rootWinRate === 'number'
       ? currentPlayer === 'black'
@@ -235,11 +213,73 @@ export const TsumegoToolbar: React.FC<{ isMobile?: boolean }> = ({ isMobile = fa
   const solverBusy = solving || engineStatus === 'loading';
 
   return (
-    <section
-      className="w-full shrink-0 border-b border-[var(--ui-border)] bg-[var(--ui-surface)] px-1.5 py-1.5"
-      aria-label="Tsumego / Problem Setup"
-      data-tsumego-toolbar="expanded"
+    <div
+      className="relative w-full shrink-0 px-1 pb-1"
+      data-tsumego-toolbar={expanded ? 'expanded' : 'collapsed'}
     >
+      {/* Slim in-flow rail: setup, hints and Solve never require the full
+          panel's space, and the board's measured container stays unchanged
+          whether setup is open or closed. */}
+      <div className="flex shrink-0 flex-wrap items-center gap-1.5" role="group" aria-label="Tsumego quick controls">
+        <button
+          type="button"
+          className={`${plainButtonClass} mr-auto`}
+          onClick={() => setExpanded((value) => !value)}
+          aria-expanded={expanded}
+          title={expanded ? 'Close Tsumego / Problem Setup' : 'Open Tsumego / Problem Setup'}
+        >
+          <FaBrain aria-hidden="true" />
+          <span>Tsumego / Problem Setup</span>
+          <FaChevronDown aria-hidden="true" className={expanded ? 'rotate-180 opacity-70' : 'opacity-70'} />
+          {placementActive && (
+            <span className="rounded bg-[var(--ui-accent-soft)] px-1.5 py-0.5 text-[0.625rem] font-bold uppercase tracking-wide text-[var(--ui-accent)]">
+              placing
+            </span>
+          )}
+        </button>
+
+        <button
+          type="button"
+          className={placementButtonClass(tsumegoHintsVisible)}
+          aria-pressed={tsumegoHintsVisible}
+          onClick={() => setTsumegoHintsVisible(!tsumegoHintsVisible)}
+          disabled={!analysis}
+          title={
+            analysis
+              ? tsumegoHintsVisible
+                ? 'Hide the solved candidate marks on the board'
+                : 'Show the solved candidate marks on the board'
+              : 'Solve the position first'
+          }
+        >
+          {tsumegoHintsVisible ? <FaEyeSlash aria-hidden="true" /> : <FaEye aria-hidden="true" />}
+          <span>{tsumegoHintsVisible ? 'Hide hints' : 'Show hints'}</span>
+        </button>
+
+        <button
+          type="button"
+          className="inline-flex min-h-9 items-center gap-2 rounded-md border border-[var(--ui-accent)] bg-[var(--ui-accent)] px-3 text-xs font-bold text-[var(--ui-accent-contrast)] transition-opacity not-disabled:hover:brightness-110 touch-manipulation disabled:cursor-wait disabled:opacity-70"
+          onClick={() => void handleSolve()}
+          disabled={solverBusy}
+          title="Run KataGo on this custom position"
+        >
+          <FaPlay aria-hidden="true" />
+          <span>{solverBusy ? 'Solving…' : 'Solve'}</span>
+        </button>
+      </div>
+
+      {solveError && (
+        <div className="mt-1 rounded border border-[var(--ui-danger,var(--ui-warning))] bg-[var(--ui-surface-2)] px-2 py-1 text-[0.6875rem] text-[var(--ui-warning)]" role="alert">
+          {solveError}
+        </div>
+      )}
+
+      {expanded && (
+        <section
+          className="absolute inset-x-0 top-full z-50 mt-1 max-h-[60vh] overflow-y-auto rounded-md border border-[var(--ui-border)] bg-[var(--ui-surface)] px-1.5 py-1.5 shadow-2xl"
+          aria-label="Tsumego / Problem Setup"
+          data-tsumego-panel="overlay"
+        >
       <div className="flex flex-wrap items-center gap-1.5">
         <div className="mr-1 flex min-h-9 items-center gap-1.5 text-xs font-bold text-[var(--ui-text)]">
           <FaBrain aria-hidden="true" />
@@ -390,12 +430,6 @@ export const TsumegoToolbar: React.FC<{ isMobile?: boolean }> = ({ isMobile = fa
         <span>{sideToMoveLabel} to play</span>
       </div>
 
-      {solveError && (
-        <div className="mt-1 rounded border border-[var(--ui-danger,var(--ui-warning))] bg-[var(--ui-surface-2)] px-2 py-1 text-[0.6875rem] text-[var(--ui-warning)]" role="alert">
-          {solveError}
-        </div>
-      )}
-
       {analysis ? (
         <div className="mt-1.5 space-y-1.5" data-tsumego-results="true">
           <div className="flex flex-wrap items-center gap-2 text-[0.6875rem]">
@@ -445,7 +479,9 @@ export const TsumegoToolbar: React.FC<{ isMobile?: boolean }> = ({ isMobile = fa
           {isMobile ? '' : 'Compose the position, choose who plays next, then press Solve.'}
         </div>
       )}
-    </section>
+        </section>
+      )}
+    </div>
   );
 };
 
