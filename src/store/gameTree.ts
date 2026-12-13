@@ -26,6 +26,7 @@ import { analysisQueue } from '../utils/analysisQueue';
 import { rulesFromSgf, rulesToSgf } from '../utils/goRules';
 import { koReferenceBoard } from '../utils/positionHistory';
 import { repetitionHistoryForNode } from '../utils/treeSuperko';
+import { parseGtpMove } from '../lib/gtp';
 
 export type BranchClipboardNode = {
   move: Move | null;
@@ -152,6 +153,37 @@ export const normalizeRegionOfInterest = (roi: RegionOfInterest | null, boardSiz
 export const isMoveInRegion = (m: CandidateMove, roi: RegionOfInterest): boolean => {
   if (m.x < 0 || m.y < 0) return true; // Pass always allowed.
   return m.x >= roi.xMin && m.x <= roi.xMax && m.y >= roi.yMin && m.y <= roi.yMax;
+};
+
+/**
+ * Cut a candidate's principal variation at the first move outside the region.
+ * The engines constrain their search to the region now, so this is a no-op for
+ * a fresh result; it keeps a cached or foreign-backend line from drawing
+ * continuation ghosts across the whole board. Pass stays, and visit counts
+ * are sliced with the line they describe.
+ */
+export const truncatePvToRegion = (move: CandidateMove, roi: RegionOfInterest, boardSize: BoardSize): CandidateMove => {
+  const pv = move.pv;
+  if (!pv || pv.length === 0) return move;
+  let end = pv.length;
+  for (let i = 0; i < pv.length; i++) {
+    const parsed = parseGtpMove(pv[i]!, boardSize);
+    if (!parsed) {
+      end = i;
+      break;
+    }
+    if (parsed.kind === 'move' && (parsed.x < roi.xMin || parsed.x > roi.xMax || parsed.y < roi.yMin || parsed.y > roi.yMax)) {
+      end = i;
+      break;
+    }
+  }
+  if (end === pv.length) return move;
+  return {
+    ...move,
+    pv: pv.slice(0, end),
+    pvVisits: move.pvVisits?.slice(0, end),
+    pvEdgeVisits: move.pvEdgeVisits?.slice(0, end),
+  };
 };
 
 export const createNode = (

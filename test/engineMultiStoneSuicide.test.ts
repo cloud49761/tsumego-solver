@@ -63,11 +63,15 @@ describe.skipIf(!hasModel())('search follows the selected self-capture rule', ()
   it('also permits self-capture inside the search, after the root player passes', async () => {
     const avoidMoveUntilBlack = new Int32Array(82).fill(2);
     avoidMoveUntilBlack[1] = 0;
+    // Force the pass with an avoid array rather than a region: a region now
+    // binds replies too, and B9 on the following ply sits outside the old one.
+    const avoidMoveUntilWhite = new Int32Array(82).fill(2);
+    avoidMoveUntilWhite[81] = 0;
     const search = await create('new-zealand', {
       currentPlayer: 'white',
-      // Occupied A8/B8 exclude every root move except pass. The restrictions for
-      // Black then require B9 on the following ply, inside an expanded leaf.
-      regionOfInterest: { xMin: 0, xMax: 1, yMin: 1, yMax: 1 }, avoidMoveUntilBlack,
+      // White may only pass at the root; the restrictions for Black then
+      // require B9 on the following ply, inside an expanded leaf.
+      avoidMoveUntilWhite, avoidMoveUntilBlack,
     });
     await search.run({ visits: 6, maxTimeMs: 30000, batchSize: 2 });
     const moves = search.getAnalysis({ topK: 5, analysisPvLen: 3 }).moves;

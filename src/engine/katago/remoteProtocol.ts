@@ -290,10 +290,12 @@ const depthOf = (untilDepth: number | undefined): number => clamp(Math.floor(fin
 /**
  * avoidMoves, allowMoves and the region of interest in KataGo's shape.
  *
- * KataGo has no region of interest of its own; KaTrain sends it as an allowMoves
- * entry for the player to move at the root, which is what the browser engine's
- * root mask does too. KataGo takes at most one allowMoves entry per player, so
- * entries for the same player are intersected.
+ * KataGo has no region of interest of its own, so the region is sent as an
+ * allowMoves entry per player. It binds both sides at every ply (untilDepth at
+ * the clamp): continuations of a solved line stay inside the area the user
+ * drew, which is also what the browser engine's region mask now does. KataGo
+ * takes at most one allowMoves entry per player, so entries for the same
+ * player are intersected.
  */
 export function kataGoMoveRestrictions(input: Pick<KataGoAnalyzeInput, 'avoidMoves' | 'allowMoves' | 'regionOfInterest' | 'currentPlayer'> & { boardSize: number }): {
   avoidMoves?: KataGoMoveRestriction[];
@@ -336,7 +338,10 @@ export function kataGoMoveRestrictions(input: Pick<KataGoAnalyzeInput, 'avoidMov
     for (let y = roi.yMin; y <= roi.yMax; y++) {
       for (let x = roi.xMin; x <= roi.xMax; x++) moves.push(formatGtpMove(x, y, size));
     }
-    addAllowed(colorOf(input.currentPlayer), moves, 1);
+    // Both players, effectively the whole line: replies to a move inside the
+    // area are held to the area too, not just the move at the root.
+    addAllowed('B', moves, 1000);
+    addAllowed('W', moves, 1000);
   }
 
   const avoidMoves = [...avoidGroups.values()];

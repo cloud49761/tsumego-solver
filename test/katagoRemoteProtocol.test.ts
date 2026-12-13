@@ -357,9 +357,12 @@ describe('building KataGo analysis queries', () => {
     });
   });
 
-  it('turns the region of interest into allowMoves for the side to move', () => {
+  it('turns the region of interest into deep allowMoves for both players', () => {
     expect(kataGoMoveRestrictions({ boardSize: 9, currentPlayer: 'black', regionOfInterest: { xMin: 1, xMax: 0, yMin: 0, yMax: 1 } })).toEqual({
-      allowMoves: [{ player: 'B', moves: ['pass', 'A9', 'B9', 'A8', 'B8'], untilDepth: 1 }],
+      allowMoves: [
+        { player: 'B', moves: ['pass', 'A9', 'B9', 'A8', 'B8'], untilDepth: 1000 },
+        { player: 'W', moves: ['pass', 'A9', 'B9', 'A8', 'B8'], untilDepth: 1000 },
+      ],
     });
     // A single point or the whole board is no restriction, as in the browser engine.
     expect(kataGoMoveRestrictions({ boardSize: 9, currentPlayer: 'black', regionOfInterest: { xMin: 2, xMax: 2, yMin: 3, yMax: 3 } })).toEqual({});

@@ -129,6 +129,7 @@ import {
   selectFullGameAnalysisNodes,
   normalizeRegionOfInterest,
   isMoveInRegion,
+  truncatePvToRegion,
   createNode,
   createRootNodeId,
   nodeAnalysisPositionKey,
@@ -3235,7 +3236,9 @@ export const useGameStore = create<GameStore>((set, get) => ({
             if (roi) {
               analysisWithTerritory = {
                 ...analysisWithTerritory,
-                moves: analysisWithTerritory.moves.filter((m) => isMoveInRegion(m, roi)),
+                moves: analysisWithTerritory.moves
+                  .filter((m) => isMoveInRegion(m, roi))
+                  .map((m) => truncatePvToRegion(m, roi, boardSize)),
                 policy: analysisWithTerritory.policy
                   ? (() => {
                       const p = analysisWithTerritory.policy.slice();

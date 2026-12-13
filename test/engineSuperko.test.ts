@@ -54,7 +54,10 @@ describe.skipIf(!hasModel())('full-history superko in search', () => {
       return forward(spatial, global, meta);
     });
     try {
-      const avoidMoveUntilBlack = new Int32Array(82); avoidMoveUntilBlack[81] = 1;
+      // Force the root to G8/H8 with an avoid array rather than a region: a
+      // region now binds replies too, and White's forced reply sits outside it.
+      const avoidMoveUntilBlack = new Int32Array(82).fill(1);
+      avoidMoveUntilBlack[15] = 0; avoidMoveUntilBlack[16] = 0;
       const avoidMoveUntilWhite = new Int32Array(82).fill(2);
       avoidMoveUntilWhite[55] = 0;
       if (rules !== 'chinese') avoidMoveUntilWhite[81] = 0;
@@ -63,7 +66,7 @@ describe.skipIf(!hasModel())('full-history superko in search', () => {
         previousBoard:history[3]!.board, previousPreviousBoard:history[2]!.board,
         moveHistory:moves.slice(0, 4), repetitionHistory:history.slice(0, 5).map(p => situationalKey(p.board, p.playerToMove)),
         rules, komi:7, nnRandomize:false, conservativePass:false, wideRootNoise:0,
-        ownershipMode:'none', maxChildren:82, regionOfInterest:{xMin:6,xMax:7,yMin:1,yMax:1},
+        ownershipMode:'none', maxChildren:82,
         avoidMoveUntilBlack, avoidMoveUntilWhite,
       });
       await search.run({visits:8, maxTimeMs:30000, batchSize:1});

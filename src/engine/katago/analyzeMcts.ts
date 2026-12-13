@@ -74,7 +74,7 @@ type Edge = {
    * The parent only owns the fraction of the child's weight its edge visits bought.
    */
   visits: number;
-  pvCache?: { visits: number; depth: number; moves: number[]; pvVisits: number[]; pvEdgeVisits: number[] };
+  pvCache?: { visits: number; depth: number; moves: number[]; pvVisits: number[]; pvEdgeVisits: number[]; roiMask?: Uint8Array | null };
 };
 
 /** KataGo NodeStats::childWeight (cpp/search/searchnode.h). */
@@ -1861,6 +1861,8 @@ function selectEdge(
   /** Plies from the root, for KataGo's avoidMoveUntilByLoc. */
   depth = 0,
   avoidMoveUntil: Int32Array | null = null,
+  /** Region of interest: moves outside it (except pass) are off limits at every ply. */
+  roiMask: Uint8Array | null = null,
   out: EdgeSelection = edgeSelectionScratch
 ): EdgeSelection {
   const edges = node.edges;
@@ -1909,6 +1911,7 @@ function selectEdge(
     // Give the moves we promised to report their first visits before anything else.
     for (const e of edges) {
       if (e.move === PASS_MOVE || forcedRootMoves[e.move] !== 1) continue;
+      if (roiMask && roiMask[e.move] === 0) continue;
       const child = e.child;
       const visits = child ? child.visits + child.inFlight : 0;
       if (visits < HUMAN_MOVE_MIN_VISITS) {
@@ -1925,6 +1928,8 @@ function selectEdge(
     const child = e.child;
     // KataGo avoidMoveUntilByLoc: off limits until this many plies from the root.
     if (avoidMoveUntil && avoidMoveUntil[e.move]! > depth) continue;
+    // Region of interest: a limit on where the engine may play, replies included.
+    if (roiMask && e.move !== PASS_MOVE && roiMask[e.move] === 0) continue;
     let prior = humanPolicy ? (humanPolicy[e.move] ?? -1) : e.prior;
     // KataGo treats a negative policy entry as an illegal move and skips it.
     if (prior < 0) continue;
@@ -2563,7 +2568,8 @@ function collectRootCandidateRows(
   rootNode: Node,
   endingBonus: Float64Array | null = null,
   recentScoreCenter = 0,
-  suppressPass = false
+  suppressPass = false,
+  roiMask: Uint8Array | null = null
 ): CandidateRow[] {
   const edges = rootNode.edges ?? [];
   const selection = computePlaySelectionValues(rootNode, true, endingBonus, recentScoreCenter, suppressPass);
@@ -2571,6 +2577,8 @@ function collectRootCandidateRows(
 
   for (let i = 0; i < edges.length; i++) {
     const e = edges[i]!;
+    // A re-rooted node can carry edges expanded before the region was set.
+    if (roiMask && e.move !== PASS_MOVE && roiMask[e.move] === 0) continue;
     const child = e.child;
     if (!child || child.visits <= 0) continue;
     const q = child.valueAvg;
@@ -2630,7 +2638,7 @@ function buildAnalysisMoves(args: {
     const x = m.move === PASS_MOVE ? -1 : m.move % BOARD_SIZE;
     const y = m.move === PASS_MOVE ? -1 : (m.move / BOARD_SIZE) | 0;
 
-    const pv = getPvForEdge(m.edge, args.pvDepth);
+    const pv = getPvForEdge(m.edge, args.pvDepth, args.roiMask ?? null);
     const pvMoves = pv.moves;
     // KataGo reports lcb on the winrate scale and utilityLcb on the utility scale;
     // both are black-perspective here, like every other number in this payload.
@@ -2696,11 +2704,25 @@ function buildAnalysisMoves(args: {
       if (roiMask && symMove !== PASS_MOVE && roiMask[symMove] === 0) continue;
       seen.add(symMove);
       const symPv = sym === 0 ? pvMoves : pvMoves.map((mv) => (mv === PASS_MOVE ? mv : map[sym * BOARD_AREA + mv]!));
+      // A mapped copy can leave a non-symmetric region even when its root move
+      // is inside it; cut the copy's line at the boundary, visits included.
+      let symPvLen = symPv.length;
+      if (roiMask && sym !== 0) {
+        for (let i = 0; i < symPv.length; i++) {
+          const mv = symPv[i]!;
+          if (mv !== PASS_MOVE && roiMask[mv] === 0) {
+            symPvLen = i;
+            break;
+          }
+        }
+      }
       out.push({
         ...base,
         x: symMove === PASS_MOVE ? -1 : symMove % BOARD_SIZE,
         y: symMove === PASS_MOVE ? -1 : (symMove / BOARD_SIZE) | 0,
-        pv: sym === 0 ? base.pv : symPv.map(moveToGtp),
+        pv: sym === 0 ? base.pv : symPv.slice(0, symPvLen).map(moveToGtp),
+        pvVisits: sym === 0 ? base.pvVisits : base.pvVisits?.slice(0, symPvLen),
+        pvEdgeVisits: sym === 0 ? base.pvEdgeVisits : base.pvEdgeVisits?.slice(0, symPvLen),
         isSymmetryOf:
           sym === 0 || move === PASS_MOVE
             ? undefined
@@ -2734,7 +2756,7 @@ function moveToGtp(move: number): string {
  * under graph search can exceed its parent's because other lines reached it too,
  * and the edge visits this line actually paid for, which cannot.
  */
-function buildPv(edge: Edge, maxDepth: number): { moves: number[]; pvVisits: number[]; pvEdgeVisits: number[] } {
+function buildPv(edge: Edge, maxDepth: number, roiMask: Uint8Array | null = null): { moves: number[]; pvVisits: number[]; pvEdgeVisits: number[] } {
   const pvMoves: number[] = [edge.move];
   const pvVisits: number[] = [edge.child?.visits ?? 0];
   const pvEdgeVisits: number[] = [edge.visits];
@@ -2749,10 +2771,14 @@ function buildPv(edge: Edge, maxDepth: number): { moves: number[]; pvVisits: num
     let best: Edge | null = null;
     let bestValue = 0;
     for (let i = 0; i < node.edges.length; i++) {
+      const candidate = node.edges[i]!;
+      // A re-rooted tree can hold edges expanded before the region was set;
+      // the reported line must still stop at the region boundary.
+      if (roiMask && candidate.move !== PASS_MOVE && roiMask[candidate.move] === 0) continue;
       const value = selection.values[i]!;
       if (value > bestValue) {
         bestValue = value;
-        best = node.edges[i]!;
+        best = candidate;
       }
     }
     if (!best || bestValue <= 0) break;
@@ -2768,18 +2794,20 @@ function buildPv(edge: Edge, maxDepth: number): { moves: number[]; pvVisits: num
 
 function getPvForEdge(
   edge: Edge,
-  maxDepth: number
+  maxDepth: number,
+  roiMask: Uint8Array | null = null
 ): { moves: number[]; pvVisits: number[]; pvEdgeVisits: number[] } {
   const visits = edge.child?.visits ?? 0;
   const cache = edge.pvCache;
-  if (cache && cache.visits === visits && cache.depth === maxDepth) return cache;
-  const built = buildPv(edge, maxDepth);
+  if (cache && cache.visits === visits && cache.depth === maxDepth && (cache.roiMask ?? null) === roiMask) return cache;
+  const built = buildPv(edge, maxDepth, roiMask);
   const cached = {
     visits,
     depth: maxDepth,
     moves: built.moves,
     pvVisits: built.pvVisits,
     pvEdgeVisits: built.pvEdgeVisits,
+    roiMask,
   };
   edge.pvCache = cached;
   return cached;
@@ -4203,7 +4231,8 @@ export class MctsSearch {
             this.forcedRootMoves,
             isRootNode ? this.humanExplore : null,
             depth,
-            player === BLACK ? this.avoidMoveUntilBlack : this.avoidMoveUntilWhite
+            player === BLACK ? this.avoidMoveUntilBlack : this.avoidMoveUntilWhite,
+            this.roiMask
           );
           if (!selection.edge) break;
           let e = selection.edge;
@@ -4235,15 +4264,17 @@ export class MctsSearch {
               let bestNewNonPass: Edge | null = null;
               for (const x of node.edges) {
                 if (x.move === PASS_MOVE) passEdge = x;
+                // The forced playout must obey the same region limit as selection.
+                const inRegion = x.move === PASS_MOVE || !this.roiMask || this.roiMask[x.move] === 1;
                 if (!x.child) {
-                  if (x.move !== PASS_MOVE && (!bestNewNonPass || x.prior > bestNewNonPass.prior)) {
+                  if (inRegion && x.move !== PASS_MOVE && (!bestNewNonPass || x.prior > bestNewNonPass.prior)) {
                     bestNewNonPass = x;
                   }
                   continue;
                 }
                 totalChildEdgeVisits += x.visits;
                 if (x.move === PASS_MOVE) hasPassChild = true;
-                else hasNonPassChild = true;
+                else if (inRegion) hasNonPassChild = true;
               }
               if (totalChildEdgeVisits >= 2) {
                 if (!hasPassChild && passEdge && e.move !== PASS_MOVE) {
@@ -4610,6 +4641,9 @@ export class MctsSearch {
           passLogit: ev.passLogit,
           maxChildren: this.maxChildren,
           libertyMap: ev.libertyMap,
+          // The region limit binds every ply, not just the root: replies in a
+          // variation stay inside the area the user drew.
+          allowedMoves: this.roiMask ?? undefined,
           policyOutputScaling: this.outputScaleMultiplier,
         });
 
@@ -4674,7 +4708,8 @@ export class MctsSearch {
       this.rootNode,
       this.rootEndingBonus,
       this.recentScoreCenter,
-      this.shouldSuppressPass()
+      this.shouldSuppressPass(),
+      this.roiMask
     );
 
     const rootStats = rootNodeStats(this.rootNode);
