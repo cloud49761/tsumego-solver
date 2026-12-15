@@ -1,12 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { FaDownload, FaRedo, FaShareSquare, FaWifi } from 'react-icons/fa';
+import { FaDownload, FaRedo, FaShareSquare } from 'react-icons/fa';
 import {
   getPwaInstallDismissed,
   getPwaInstallEngaged,
   isIosPwaInstallCandidate,
   isStandalonePwa,
   PWA_INSTALL_ENGAGED_EVENT,
-  PWA_OFFLINE_READY_EVENT,
   PWA_UPDATE_READY_EVENT,
   requestPwaUpdateActivation,
   runPwaInstallPrompt,
@@ -22,10 +21,12 @@ type BeforeInstallPromptEvent = Event & {
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed'; platform: string }>;
 };
 
+// No 'offline-ready' state: finishing the precache is good news nobody acts
+// on, and the card sat at the foot of the board shrinking it until dismissed.
+// The service worker still caches everything; it just no longer announces it.
 type BannerState =
   | { type: 'install'; prompt: BeforeInstallPromptEvent }
   | { type: 'ios-install' }
-  | { type: 'offline-ready' }
   | { type: 'update-ready' }
   | null;
 
@@ -79,10 +80,6 @@ export const PwaInstallBanner: React.FC = () => {
       setActionMessage(null);
       setBanner(null);
     };
-    const onOfflineReady = () => {
-      setActionMessage(null);
-      setBanner((current) => current ?? { type: 'offline-ready' });
-    };
     const onUpdateReady = () => {
       setActionMessage(null);
       setBanner({ type: 'update-ready' });
@@ -91,13 +88,11 @@ export const PwaInstallBanner: React.FC = () => {
     window.addEventListener('beforeinstallprompt', onBeforeInstallPrompt);
     window.addEventListener('appinstalled', onAppInstalled);
     window.addEventListener(PWA_INSTALL_ENGAGED_EVENT, offerInstall);
-    window.addEventListener(PWA_OFFLINE_READY_EVENT, onOfflineReady);
     window.addEventListener(PWA_UPDATE_READY_EVENT, onUpdateReady);
     return () => {
       window.removeEventListener('beforeinstallprompt', onBeforeInstallPrompt);
       window.removeEventListener('appinstalled', onAppInstalled);
       window.removeEventListener(PWA_INSTALL_ENGAGED_EVENT, offerInstall);
-      window.removeEventListener(PWA_OFFLINE_READY_EVENT, onOfflineReady);
       window.removeEventListener(PWA_UPDATE_READY_EVENT, onUpdateReady);
     };
   }, []);
@@ -149,28 +144,21 @@ export const PwaInstallBanner: React.FC = () => {
 
   const isInstall = banner.type === 'install';
   const isIosInstall = banner.type === 'ios-install';
-  const isUpdate = banner.type === 'update-ready';
   const icon = isInstall
     ? <FaDownload size={13} />
     : isIosInstall
       ? <FaShareSquare size={13} />
-      : isUpdate
-        ? <FaRedo size={13} />
-        : <FaWifi size={13} />;
+      : <FaRedo size={13} />;
   const title = isInstall
     ? 'Install Tsumego Solver'
     : isIosInstall
       ? 'Install on iPhone or iPad'
-      : isUpdate
-        ? 'Update ready'
-        : 'Offline ready';
+      : 'Update ready';
   const detail = isInstall || isIosInstall
     ? isIosInstall
       ? 'Tap Share, then Add to Home Screen for a dock icon and offline study.'
       : 'Keep the board, library, model, and study tools available from your dock.'
-    : isUpdate
-      ? 'Reload to use the newest study tools.'
-      : 'App shell, board assets, TFJS WASM, and the bundled small model are cached.';
+    : 'Reload to use the newest study tools.';
   const displayedDetail = actionMessage ?? detail;
 
   const primaryAction = async () => {
@@ -197,9 +185,7 @@ export const PwaInstallBanner: React.FC = () => {
     }
     if (banner.type === 'update-ready') {
       void requestPwaUpdateActivation();
-      return;
     }
-    setBanner(null);
   };
   const dismissBanner = () => {
     if (banner.type === 'install' || banner.type === 'ios-install') setPwaInstallDismissed(true);
@@ -219,7 +205,7 @@ export const PwaInstallBanner: React.FC = () => {
           Dismiss
         </button>
         <button type="button" className="pwa-install-primary" onClick={() => void primaryAction()} disabled={isWorking}>
-          {isWorking ? 'Working...' : isInstall ? 'Install' : isIosInstall ? 'Got it' : isUpdate ? 'Reload' : 'OK'}
+          {isWorking ? 'Working...' : isInstall ? 'Install' : isIosInstall ? 'Got it' : 'Reload'}
         </button>
       </div>
     </div>
