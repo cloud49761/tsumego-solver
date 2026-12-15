@@ -238,23 +238,28 @@ export const TsumegoToolbar: React.FC<{ isMobile?: boolean }> = ({ isMobile = fa
           )}
         </button>
 
-        <button
-          type="button"
-          className={placementButtonClass(tsumegoHintsVisible)}
-          aria-pressed={tsumegoHintsVisible}
-          onClick={() => setTsumegoHintsVisible(!tsumegoHintsVisible)}
-          disabled={!analysis}
-          title={
-            analysis
-              ? tsumegoHintsVisible
-                ? 'Hide the solved candidate marks on the board'
-                : 'Show the solved candidate marks on the board'
-              : 'Solve the position first'
-          }
-        >
-          {tsumegoHintsVisible ? <FaEyeSlash aria-hidden="true" /> : <FaEye aria-hidden="true" />}
-          <span>{tsumegoHintsVisible ? 'Hide hints' : 'Show hints'}</span>
-        </button>
+        {/* Phones keep the hints toggle inside the expanded setup panel:
+            Solve already turns hints on, so the rail button only spent
+            width the board needs. */}
+        {!isMobile && (
+          <button
+            type="button"
+            className={placementButtonClass(tsumegoHintsVisible)}
+            aria-pressed={tsumegoHintsVisible}
+            onClick={() => setTsumegoHintsVisible(!tsumegoHintsVisible)}
+            disabled={!analysis}
+            title={
+              analysis
+                ? tsumegoHintsVisible
+                  ? 'Hide the solved candidate marks on the board'
+                  : 'Show the solved candidate marks on the board'
+                : 'Solve the position first'
+            }
+          >
+            {tsumegoHintsVisible ? <FaEyeSlash aria-hidden="true" /> : <FaEye aria-hidden="true" />}
+            <span>{tsumegoHintsVisible ? 'Hide hints' : 'Show hints'}</span>
+          </button>
+        )}
 
         <button
           type="button"

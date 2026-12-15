@@ -46,4 +46,13 @@ describe('TsumegoToolbar board-first layout', () => {
     expect(html).not.toContain('Clear board');
     expect(html).not.toContain('Limit area');
   });
+
+  it('hides the slim-rail hints toggle on phones', () => {
+    const html = renderToStaticMarkup(<TsumegoToolbar isMobile />);
+
+    expect(html).toContain('data-tsumego-toolbar="collapsed"');
+    expect(html).toContain('Solve');
+    expect(html).not.toContain('Show hints');
+    expect(html).not.toContain('Hide hints');
+  });
 });
