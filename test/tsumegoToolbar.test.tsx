@@ -20,8 +20,9 @@ vi.mock('../src/store/gameStore', () => ({
       regionOfInterest: null,
       isSelectingRegionOfInterest: false,
       cornerBoardView: mockCorner.value,
+      boardCornerQuadrant: 'top-right',
       toggleCornerBoardView: noop,
-      rotateBoard: noop,
+      rotateCornerQuadrant: noop,
       setTsumegoPlacement: noop,
       setTsumegoHintsVisible: noop,
       setCurrentPlayerForSetup: noop,
@@ -47,7 +48,7 @@ describe('TsumegoToolbar board-first layout', () => {
     expect(html).toContain('Show hints');
     expect(html).toContain('Solve');
     expect(html).toContain('aria-label="Show corner board only"');
-    expect(html).not.toContain('aria-label="Rotate board"');
+    expect(html).not.toContain('aria-label="Rotate corner"');
 
     expect(html).not.toContain('data-tsumego-quick-actions="true"');
 
@@ -83,11 +84,11 @@ describe('TsumegoToolbar board-first layout', () => {
     expect(html).toContain('>Clear<');
   });
 
-  it('offers Rotate only while corner view is on, with a way back to full board', () => {
+  it('offers Rotate corner only while corner view is on, with a way back to full board', () => {
     mockCorner.value = true;
     const html = renderToStaticMarkup(<TsumegoToolbar isMobile />);
 
-    expect(html).toContain('aria-label="Rotate board"');
+    expect(html).toContain('aria-label="Rotate corner"');
     expect(html).toContain('aria-label="Show full board"');
     expect(html).toContain('aria-pressed="true"');
   });

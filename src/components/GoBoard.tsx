@@ -289,6 +289,7 @@ export const GoBoard: React.FC<GoBoardProps> = ({
     activeBranchChildIds,
     boardRotation,
     cornerBoardView,
+    boardCornerQuadrant,
     regionOfInterest,
     isSelectingRegionOfInterest,
     setRegionOfInterest,
@@ -332,6 +333,7 @@ export const GoBoard: React.FC<GoBoardProps> = ({
       activeBranchChildIds: state.activeBranchChildIds,
       boardRotation: state.boardRotation,
       cornerBoardView: state.cornerBoardView,
+      boardCornerQuadrant: state.boardCornerQuadrant,
       regionOfInterest: state.regionOfInterest,
       isSelectingRegionOfInterest: state.isSelectingRegionOfInterest,
       setRegionOfInterest: state.setRegionOfInterest,
@@ -736,34 +738,30 @@ export const GoBoard: React.FC<GoBoardProps> = ({
     };
   }, [boardTheme]);
 
-  // Visible display range: the whole board, or (corner view) the bottom-right
-  // quadrant through the centre. Rotation picks the internal corner shown.
-  const displayRange = getVisibleDisplayRange(boardSize, cornerBoardView);
+  // Visible display range: the whole board, or (corner view) one quadrant
+  // through the centre, board upright. The quadrant cycles corners.
+  const displayRange = getVisibleDisplayRange(boardSize, cornerBoardView, boardCornerQuadrant);
 
   // KaTrain grid spacing/margins (see `badukpan.py:get_grid_spaces_margins`).
-  // Corner view keeps the board-edge coordinate margin on the outer sides and
-  // a plain half-cell margin toward the centre cut.
+  // A side cut by the corner crop gets a plain half-cell margin; a side on
+  // the board's edge keeps its coordinate margin.
   const gridSpacesMarginX = useMemo(
-    () =>
-      cornerBoardView
-        ? { left: 0.75, right: settings.showCoordinates ? 1.5 : 0.75 }
-        : settings.showCoordinates
-          ? { left: 1.5, right: 0.75 }
-          : { left: 0.75, right: 0.75 },
-    [cornerBoardView, settings.showCoordinates]
+    () => ({
+      left: displayRange.xMin > 0 ? 0.75 : settings.showCoordinates ? 1.5 : 0.75,
+      right: displayRange.xMax < boardSize - 1 ? 0.75 : settings.showCoordinates ? 1.5 : 0.75,
+    }),
+    [boardSize, displayRange.xMax, displayRange.xMin, settings.showCoordinates]
   );
   const gridSpacesMarginY = useMemo(
-    () =>
-      cornerBoardView
-        ? { bottom: settings.showCoordinates ? 1.5 : 0.75, top: 0.75 }
-        : settings.showCoordinates
-          ? { bottom: 1.5, top: 0.75 }
-          : { bottom: 0.75, top: 0.75 },
-    [cornerBoardView, settings.showCoordinates]
+    () => ({
+      top: 0.75,
+      bottom: displayRange.yMax < boardSize - 1 ? 0.75 : settings.showCoordinates ? 1.5 : 0.75,
+    }),
+    [boardSize, displayRange.yMax, settings.showCoordinates]
   );
 
-  const xGridSpaces = (displayRange.max - displayRange.min) + gridSpacesMarginX.left + gridSpacesMarginX.right;
-  const yGridSpaces = (displayRange.max - displayRange.min) + gridSpacesMarginY.bottom + gridSpacesMarginY.top;
+  const xGridSpaces = (displayRange.xMax - displayRange.xMin) + gridSpacesMarginX.left + gridSpacesMarginX.right;
+  const yGridSpaces = (displayRange.yMax - displayRange.yMin) + gridSpacesMarginY.bottom + gridSpacesMarginY.top;
 
   const cellSize = useMemo(() => {
     const fallbackWidth = typeof window !== 'undefined' ? Math.max(260, window.innerWidth - 16) : 640;
@@ -779,8 +777,8 @@ export const GoBoard: React.FC<GoBoardProps> = ({
   const compactAnalysisHints = usesCompactAnalysisHints(cellSize);
   // In corner view the origin shifts by the hidden range, so every drawing
   // that maps through toDisplay lands in the crop and clips at the canvas.
-  const originX = Math.floor(cellSize * (gridSpacesMarginX.left - displayRange.min) + 0.5);
-  const originY = Math.floor(cellSize * (gridSpacesMarginY.top - displayRange.min) + 0.5);
+  const originX = Math.floor(cellSize * (gridSpacesMarginX.left - displayRange.xMin) + 0.5);
+  const originY = Math.floor(cellSize * (gridSpacesMarginY.top - displayRange.yMin) + 0.5);
   // Coordinates sit just clear of the edge stones rather than centred in the
   // margin: centred, a two-digit row number reached 0.2 of a cell past the
   // stone's edge -- "13" under the stone on A13 at every board size -- and the
@@ -1911,7 +1909,7 @@ export const GoBoard: React.FC<GoBoardProps> = ({
     const displayCol = Math.round((x - originX) / cellSize);
     const displayRow = Math.round((y - originY) / cellSize);
 
-    if (displayCol >= displayRange.min && displayCol <= displayRange.max && displayRow >= displayRange.min && displayRow <= displayRange.max) {
+    if (displayCol >= displayRange.xMin && displayCol <= displayRange.xMax && displayRow >= displayRange.yMin && displayRow <= displayRange.yMax) {
       const { x: col, y: row } = toInternal(displayCol, displayRow);
       if (col < 0 || col >= boardSize || row < 0 || row >= boardSize) return null;
       return { x: col, y: row };
@@ -1927,7 +1925,7 @@ export const GoBoard: React.FC<GoBoardProps> = ({
     const rect = e.currentTarget.getBoundingClientRect();
     const displayX = (e.clientX - rect.left - originX) / cellSize;
     const displayY = (e.clientY - rect.top - originY) / cellSize;
-    if (displayX < displayRange.min - 0.5 || displayY < displayRange.min - 0.5 || displayX > displayRange.max + 0.5 || displayY > displayRange.max + 0.5) return null;
+    if (displayX < displayRange.xMin - 0.5 || displayY < displayRange.yMin - 0.5 || displayX > displayRange.xMax + 0.5 || displayY > displayRange.yMax + 0.5) return null;
     return toInternal(displayX, displayY);
   };
 
@@ -2094,7 +2092,7 @@ export const GoBoard: React.FC<GoBoardProps> = ({
     // Corner view: Enter must not play a point the crop is hiding.
     if (cornerBoardView) {
       const d = toDisplay(pt.x, pt.y);
-      if (d.x < displayRange.min || d.x > displayRange.max || d.y < displayRange.min || d.y > displayRange.max) return;
+      if (d.x < displayRange.xMin || d.x > displayRange.xMax || d.y < displayRange.yMin || d.y > displayRange.yMax) return;
     }
 
     if (scoringMode) {
@@ -2396,7 +2394,7 @@ export const GoBoard: React.FC<GoBoardProps> = ({
     const displayCol = Math.round((localX - originX) / cellSize);
     const displayRow = Math.round((localY - originY) / cellSize);
     let pt: { x: number; y: number } | null = null;
-    if (displayCol >= displayRange.min && displayCol <= displayRange.max && displayRow >= displayRange.min && displayRow <= displayRange.max) {
+    if (displayCol >= displayRange.xMin && displayCol <= displayRange.xMax && displayRow >= displayRange.yMin && displayRow <= displayRange.yMax) {
       const internal = toInternal(displayCol, displayRow);
       if (internal.x >= 0 && internal.x < boardSize && internal.y >= 0 && internal.y < boardSize) {
         pt = internal;
@@ -3323,7 +3321,8 @@ export const GoBoard: React.FC<GoBoardProps> = ({
         data-board-theme={settings.boardTheme}
         data-board-size={boardSize}
         data-board-corner-view={cornerBoardView ? 'true' : 'false'}
-        data-board-display-min={displayRange.min}
+        data-board-corner-quadrant={boardCornerQuadrant}
+        data-board-display-min={`${displayRange.xMin},${displayRange.yMin}`}
         data-board-cell-size={cellSize}
         data-board-origin-x={originX}
         data-board-origin-y={originY}

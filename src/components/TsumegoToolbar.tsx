@@ -69,7 +69,7 @@ export const TsumegoToolbar: React.FC<{ isMobile?: boolean }> = ({ isMobile = fa
     isSelectingRegionOfInterest,
     cornerBoardView,
     toggleCornerBoardView,
-    rotateBoard,
+    rotateCornerQuadrant,
     setTsumegoPlacement,
     setTsumegoHintsVisible,
     setCurrentPlayerForSetup,
@@ -93,7 +93,7 @@ export const TsumegoToolbar: React.FC<{ isMobile?: boolean }> = ({ isMobile = fa
       isSelectingRegionOfInterest: state.isSelectingRegionOfInterest,
       cornerBoardView: state.cornerBoardView,
       toggleCornerBoardView: state.toggleCornerBoardView,
-      rotateBoard: state.rotateBoard,
+      rotateCornerQuadrant: state.rotateCornerQuadrant,
       setTsumegoPlacement: state.setTsumegoPlacement,
       setTsumegoHintsVisible: state.setTsumegoHintsVisible,
       setCurrentPlayerForSetup: state.setCurrentPlayerForSetup,
@@ -272,16 +272,16 @@ export const TsumegoToolbar: React.FC<{ isMobile?: boolean }> = ({ isMobile = fa
           </button>
         )}
 
-        {/* Corner view shows only the bottom-right display quadrant, enlarged;
-            Rotate cycles which internal corner appears there. Rotate only
-            earns rail width while corner view is on. */}
+        {/* Corner view shows one quadrant, enlarged, board upright. Rotate
+            cycles the quadrant: top-right -> bottom-right -> bottom-left ->
+            top-left. It only earns rail width while corner view is on. */}
         {cornerBoardView && (
           <button
             type="button"
             className={`${plainButtonClass} min-w-9 justify-center px-0`}
-            onClick={rotateBoard}
-            aria-label="Rotate board"
-            title="Rotate board"
+            onClick={rotateCornerQuadrant}
+            aria-label="Rotate corner"
+            title="Rotate corner"
           >
             <FaSyncAlt aria-hidden="true" />
           </button>

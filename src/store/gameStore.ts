@@ -114,6 +114,7 @@ import {
   emptyNotificationQueue,
 } from '../utils/notificationQueue';
 import { getAnimationNow } from '../utils/animationFrame';
+import { nextBoardCornerQuadrant, type BoardCornerQuadrant } from '../utils/boardView';
 import {
   type BranchClipboardNode,
   createEmptyTerritory,
@@ -209,12 +210,13 @@ interface GameStore extends GameState {
   // Settings & Modes
   boardRotation: 0 | 1 | 2 | 3; // 0,90,180,270 degrees clockwise (KaTrain rotate)
   /**
-   * Corner view: draw only the bottom-right display quadrant, enlarged.
-   * Rotation chooses which internal corner is shown there. A viewing mode
-   * only — it never changes the position, and it persists across games in
-   * the session until toggled off.
+   * Corner view: draw only one quadrant, enlarged, board upright. The
+   * quadrant cycles top-right -> bottom-right -> bottom-left -> top-left.
+   * A viewing mode only — it never changes the position, and it persists
+   * across games in the session until toggled off.
    */
   cornerBoardView: boolean;
+  boardCornerQuadrant: BoardCornerQuadrant;
   regionOfInterest: RegionOfInterest | null;
   isSelectingRegionOfInterest: boolean;
   isInsertMode: boolean;
@@ -491,6 +493,7 @@ interface GameStore extends GameState {
   setNodeNote: (nodeId: string, note: string) => void;
   rotateBoard: () => void;
   toggleCornerBoardView: () => void;
+  rotateCornerQuadrant: () => void;
   startNewGame: (opts: { komi: number; rules: GameRules; boardSize: BoardSize; handicap: number }) => void;
 }
 
@@ -1113,6 +1116,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
 
   boardRotation: 0,
   cornerBoardView: false,
+  boardCornerQuadrant: 'top-right',
   regionOfInterest: null,
   isSelectingRegionOfInterest: false,
   isInsertMode: false,
@@ -6529,6 +6533,9 @@ export const useGameStore = create<GameStore>((set, get) => ({
 
   toggleCornerBoardView: () =>
     set((state) => ({ cornerBoardView: !state.cornerBoardView })),
+
+  rotateCornerQuadrant: () =>
+    set((state) => ({ boardCornerQuadrant: nextBoardCornerQuadrant(state.boardCornerQuadrant) })),
 }));
 
 /**
