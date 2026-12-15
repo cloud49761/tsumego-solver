@@ -273,6 +273,50 @@ export const TsumegoToolbar: React.FC<{ isMobile?: boolean }> = ({ isMobile = fa
         </button>
       </div>
 
+      {/* Mobile quick row in the match strip's old place: the placement and
+          limit/clear actions a phone reaches for most, without opening the
+          setup panel. Compact labels keep all four on one row; the full
+          names live in aria-label/title and in the expanded panel. */}
+      {isMobile && (
+        <div className="mt-1 flex shrink-0 items-center gap-1.5" role="group" aria-label="Tsumego quick actions" data-tsumego-quick-actions="true">
+          {(['black', 'white'] as const).map((mode) => (
+            <button
+              key={mode}
+              type="button"
+              className={`${placementButtonClass(tsumegoPlacement === mode)} min-w-0 flex-1 justify-center`}
+              aria-pressed={tsumegoPlacement === mode}
+              aria-label={`Place ${mode} stones`}
+              onClick={() => choosePlacement(mode)}
+              title={`Place ${mode} stones; click again to stop placing`}
+            >
+              <StoneGlyph color={mode} />
+              <span>{mode === 'black' ? 'B' : 'W'}</span>
+            </button>
+          ))}
+          <button
+            type="button"
+            className={`${placementButtonClass(isSelectingRegionOfInterest || !!regionOfInterest)} min-w-0 flex-1 justify-center`}
+            aria-pressed={isSelectingRegionOfInterest}
+            aria-label="Drag a rectangle on the board to limit the engine to that area"
+            onClick={beginAreaSelection}
+            title="Drag a rectangle on the board to limit the engine to that area"
+          >
+            <FaCropAlt aria-hidden="true" />
+            <span>{isSelectingRegionOfInterest ? 'Drag…' : regionLabel ?? 'Limit'}</span>
+          </button>
+          <button
+            type="button"
+            className={`${plainButtonClass} min-w-0 flex-1 justify-center`}
+            aria-label="Clear board"
+            onClick={handleClearBoard}
+            title="Clear all stones and start an empty board"
+          >
+            <FaTrash aria-hidden="true" />
+            <span>Clear</span>
+          </button>
+        </div>
+      )}
+
       {solveError && (
         <div className="mt-1 rounded border border-[var(--ui-danger,var(--ui-warning))] bg-[var(--ui-surface-2)] px-2 py-1 text-[0.6875rem] text-[var(--ui-warning)]" role="alert">
           {solveError}

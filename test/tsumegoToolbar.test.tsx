@@ -40,6 +40,8 @@ describe('TsumegoToolbar board-first layout', () => {
     expect(html).toContain('Show hints');
     expect(html).toContain('Solve');
 
+    expect(html).not.toContain('data-tsumego-quick-actions="true"');
+
     // The board keeps its space until the reversible setup overlay is opened.
     expect(html).not.toContain('data-tsumego-panel="overlay"');
     expect(html).not.toContain('Stone placement mode');
@@ -54,5 +56,17 @@ describe('TsumegoToolbar board-first layout', () => {
     expect(html).toContain('Solve');
     expect(html).not.toContain('Show hints');
     expect(html).not.toContain('Hide hints');
+  });
+
+  it('puts place, limit and clear quick actions on the phone rail', () => {
+    const html = renderToStaticMarkup(<TsumegoToolbar isMobile />);
+
+    expect(html).toContain('data-tsumego-quick-actions="true"');
+    expect(html).toContain('aria-label="Place black stones"');
+    expect(html).toContain('aria-label="Place white stones"');
+    expect(html).toContain('aria-label="Drag a rectangle on the board to limit the engine to that area"');
+    expect(html).toContain('aria-label="Clear board"');
+    expect(html).toContain('>Limit<');
+    expect(html).toContain('>Clear<');
   });
 });

@@ -98,7 +98,6 @@ import { MenuDrawer } from './layout/MenuDrawer';
 import { TopControlBar } from './layout/TopControlBar';
 import { BottomControlBar } from './layout/BottomControlBar';
 import { RightPanel } from './layout/RightPanel';
-import { MobileMatchStrip } from './layout/MobileMatchStrip';
 import { MobileTabBar } from './layout/MobileTabBar';
 import { MOBILE_TAB_PANEL_IDS, mobileTabId, type MobileTab } from './layout/mobileTabs';
 import { NotificationToast } from './layout/NotificationToast';
@@ -138,7 +137,7 @@ import { getMistakeNavigationAvailability } from '../utils/mistakeNavigation';
 import { ResignConfirmModal } from './ResignConfirmModal';
 import { AnalysisCacheClearConfirmModal } from './AnalysisCacheClearConfirmModal';
 import { getResignResult } from '../utils/resign';
-import { DESKTOP_LAYOUT_MEDIA, isDesktopLayoutSize, isDesktopLayoutViewport, isMobileLayoutViewport, shouldShowMobileMatchStrip } from '../utils/responsiveLayout';
+import { DESKTOP_LAYOUT_MEDIA, isDesktopLayoutSize, isDesktopLayoutViewport, isMobileLayoutViewport } from '../utils/responsiveLayout';
 import { readLocalStorage, writeLocalStorage } from '../utils/storage';
 import { getMediaQueryList, subscribeMediaQueryList } from '../utils/mediaQuery';
 import { PREFERS_DARK_MEDIA_QUERY, getResolvedUiTheme } from '../utils/uiThemes';
@@ -746,10 +745,6 @@ export const Layout: React.FC = () => {
   const [viewportWidth, setViewportWidth] = useState(() => {
     if (typeof window === 'undefined') return 1200;
     return window.innerWidth;
-  });
-  const [viewportHeight, setViewportHeight] = useState(() => {
-    if (typeof window === 'undefined') return 900;
-    return window.innerHeight;
   });
 
   const mode = uiState.mode;
@@ -1630,7 +1625,6 @@ export const Layout: React.FC = () => {
     if (typeof window === 'undefined') return;
     const handleResize = () => {
       setViewportWidth(window.innerWidth);
-      setViewportHeight(window.innerHeight);
     };
     handleResize();
     window.addEventListener('resize', handleResize);
@@ -1899,14 +1893,6 @@ export const Layout: React.FC = () => {
       typeof winRate === 'number' ||
       typeof scoreLead === 'number');
   const mobileContextToolActive = isMobile && (isEditMode || scoringMode);
-  // Phone portrait centres a width-limited board inside a much taller shell.
-  // Fill the top of that spare band with the player facts the bottom bar has
-  // to drop at phone widths; the gate keeps it off viewports where it would
-  // shrink the board instead (tablet portrait, landscape).
-  const showMobileMatchStrip =
-    isMobile
-    && !mobileContextToolActive
-    && shouldShowMobileMatchStrip(viewportWidth, viewportHeight);
   const showBoardAnalysisCommandBar = showAnalysisCommandBar && !mobileContextToolActive;
   const [boardToolOffsetY, setBoardToolOffsetY] = useState(12);
   const analysisCommandBarSlotClass = mobileContextToolActive
@@ -4108,20 +4094,9 @@ export const Layout: React.FC = () => {
                 onPin={setCandidateHoverMove}
               />
             )}
-            {showMobileMatchStrip && (
-              <MobileMatchStrip
-                currentPlayer={currentPlayer}
-                blackName={blackName}
-                whiteName={whiteName}
-                blackRank={blackRank}
-                whiteRank={whiteRank}
-                capturedBlack={capturedBlack}
-                capturedWhite={capturedWhite}
-                boardSize={boardSize}
-                komi={komi}
-                handicap={handicap}
-              />
-            )}
+            {/* The match-status strip used to fill this band on phones; the
+                Tsumego quick-actions row (place B/W, Limit, Clear) now takes
+                its place there instead. MobileMatchStrip is kept unrendered. */}
             <div
               // Only a tab panel on mobile: on desktop there is no tab bar, so the role
               // and the aria-labelledby would point at tabs that are not rendered.
