@@ -754,10 +754,10 @@ export const GoBoard: React.FC<GoBoardProps> = ({
   );
   const gridSpacesMarginY = useMemo(
     () => ({
-      top: 0.75,
+      top: displayRange.yMin > 0 ? 0.75 : settings.showCoordinates ? 1.5 : 0.75,
       bottom: displayRange.yMax < boardSize - 1 ? 0.75 : settings.showCoordinates ? 1.5 : 0.75,
     }),
-    [boardSize, displayRange.yMax, settings.showCoordinates]
+    [boardSize, displayRange.yMax, displayRange.yMin, settings.showCoordinates]
   );
 
   const xGridSpaces = (displayRange.xMax - displayRange.xMin) + gridSpacesMarginX.left + gridSpacesMarginX.right;
@@ -3681,6 +3681,28 @@ export const GoBoard: React.FC<GoBoardProps> = ({
                 {getXCoordinateText(i)}
               </div>
             ))}
+            {/* Top Labels: the same column letters as the bottom edge. In a
+                bottom corner view these sit above the crop and clip away. */}
+            {Array.from({ length: boardSize }).map((_, i) => (
+              <div
+                key={`top-${i}`}
+                className="absolute font-bold tracking-tight"
+                style={{
+                  left: originX + i * cellSize,
+                  top: originY - coordGap,
+                  transform: 'translate(-50%, -100%)',
+                  lineHeight: 1,
+                  fontSize: coordFontSize,
+                  color: labelColor,
+                  ...(cursorCoordinate?.x === i ? ACTIVE_COORDINATE_STYLE : null),
+                  textAlign: 'center',
+                  zIndex: 4,
+                }}
+                data-coordinate-active={cursorCoordinate?.x === i ? 'true' : undefined}
+              >
+                {getXCoordinateText(i)}
+              </div>
+            ))}
             {/* Left Labels (KaTrain draws y coords at the left edge) */}
             {Array.from({ length: boardSize }).map((_, i) => (
               <div
@@ -3698,6 +3720,28 @@ export const GoBoard: React.FC<GoBoardProps> = ({
                   color: labelColor,
                   ...(cursorCoordinate?.y === i ? ACTIVE_COORDINATE_STYLE : null),
                   textAlign: 'right',
+                  zIndex: 4,
+                }}
+                data-coordinate-active={cursorCoordinate?.y === i ? 'true' : undefined}
+              >
+                {getYCoordinateText(i)}
+              </div>
+            ))}
+            {/* Right Labels: the same row numbers as the left edge. Off-crop
+                rows clip away in a corner view from the left half. */}
+            {Array.from({ length: boardSize }).map((_, i) => (
+              <div
+                key={`right-${i}`}
+                className="absolute font-bold tracking-tight"
+                style={{
+                  left: originX + (boardSize - 1) * cellSize + coordGap,
+                  top: originY + i * cellSize,
+                  transform: 'translate(0, -50%)',
+                  lineHeight: 1,
+                  fontSize: coordFontSize,
+                  color: labelColor,
+                  ...(cursorCoordinate?.y === i ? ACTIVE_COORDINATE_STYLE : null),
+                  textAlign: 'left',
                   zIndex: 4,
                 }}
                 data-coordinate-active={cursorCoordinate?.y === i ? 'true' : undefined}

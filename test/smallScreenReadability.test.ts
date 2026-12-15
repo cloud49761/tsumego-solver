@@ -38,4 +38,17 @@ describe('board coordinates', () => {
     expect(board).toContain("'translate(-50%, 0)'");
     expect(board).not.toContain('coordOffset');
   });
+
+  it('repeat on all four edges, top and right included', () => {
+    const board = read('src/components/GoBoard.tsx');
+    // Top letters mirror the bottom ones; right numbers mirror the left.
+    expect(board).toContain('top: originY - coordGap,');
+    expect(board).toContain("'translate(-50%, -100%)'");
+    expect(board).toContain('left: originX + (boardSize - 1) * cellSize + coordGap,');
+    expect(board).toContain("'translate(0, -50%)'");
+    // Edges on the board's rim reserve the coordinate margin on every side;
+    // a side cut by the corner crop does not.
+    expect(board).toContain('top: displayRange.yMin > 0 ? 0.75 : settings.showCoordinates ? 1.5 : 0.75,');
+    expect(board).toContain('right: displayRange.xMax < boardSize - 1 ? 0.75 : settings.showCoordinates ? 1.5 : 0.75,');
+  });
 });
