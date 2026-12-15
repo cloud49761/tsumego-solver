@@ -208,6 +208,13 @@ interface GameStore extends GameState {
 
   // Settings & Modes
   boardRotation: 0 | 1 | 2 | 3; // 0,90,180,270 degrees clockwise (KaTrain rotate)
+  /**
+   * Corner view: draw only the bottom-right display quadrant, enlarged.
+   * Rotation chooses which internal corner is shown there. A viewing mode
+   * only — it never changes the position, and it persists across games in
+   * the session until toggled off.
+   */
+  cornerBoardView: boolean;
   regionOfInterest: RegionOfInterest | null;
   isSelectingRegionOfInterest: boolean;
   isInsertMode: boolean;
@@ -483,6 +490,7 @@ interface GameStore extends GameState {
   /** Write a note onto a node that is no longer the current one; see `getNoteDraftRescue`. */
   setNodeNote: (nodeId: string, note: string) => void;
   rotateBoard: () => void;
+  toggleCornerBoardView: () => void;
   startNewGame: (opts: { komi: number; rules: GameRules; boardSize: BoardSize; handicap: number }) => void;
 }
 
@@ -1104,6 +1112,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
   pinnedVariations: [],
 
   boardRotation: 0,
+  cornerBoardView: false,
   regionOfInterest: null,
   isSelectingRegionOfInterest: false,
   isInsertMode: false,
@@ -6517,6 +6526,9 @@ export const useGameStore = create<GameStore>((set, get) => ({
     set((state) => ({
       boardRotation: (((state.boardRotation ?? 0) + 1) % 4) as 0 | 1 | 2 | 3,
     })),
+
+  toggleCornerBoardView: () =>
+    set((state) => ({ cornerBoardView: !state.cornerBoardView })),
 }));
 
 /**

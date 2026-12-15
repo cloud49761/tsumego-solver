@@ -2,11 +2,14 @@ import React from 'react';
 import {
   FaBrain,
   FaChevronDown,
+  FaCompress,
   FaCropAlt,
   FaEraser,
+  FaExpand,
   FaEye,
   FaEyeSlash,
   FaPlay,
+  FaSyncAlt,
   FaTimes,
   FaTrash,
 } from 'react-icons/fa';
@@ -64,6 +67,9 @@ export const TsumegoToolbar: React.FC<{ isMobile?: boolean }> = ({ isMobile = fa
     gameRules,
     regionOfInterest,
     isSelectingRegionOfInterest,
+    cornerBoardView,
+    toggleCornerBoardView,
+    rotateBoard,
     setTsumegoPlacement,
     setTsumegoHintsVisible,
     setCurrentPlayerForSetup,
@@ -85,6 +91,9 @@ export const TsumegoToolbar: React.FC<{ isMobile?: boolean }> = ({ isMobile = fa
       gameRules: state.settings.gameRules,
       regionOfInterest: state.regionOfInterest,
       isSelectingRegionOfInterest: state.isSelectingRegionOfInterest,
+      cornerBoardView: state.cornerBoardView,
+      toggleCornerBoardView: state.toggleCornerBoardView,
+      rotateBoard: state.rotateBoard,
       setTsumegoPlacement: state.setTsumegoPlacement,
       setTsumegoHintsVisible: state.setTsumegoHintsVisible,
       setCurrentPlayerForSetup: state.setCurrentPlayerForSetup,
@@ -262,6 +271,31 @@ export const TsumegoToolbar: React.FC<{ isMobile?: boolean }> = ({ isMobile = fa
             <span>{tsumegoHintsVisible ? 'Hide hints' : 'Show hints'}</span>
           </button>
         )}
+
+        {/* Corner view shows only the bottom-right display quadrant, enlarged;
+            Rotate cycles which internal corner appears there. Rotate only
+            earns rail width while corner view is on. */}
+        {cornerBoardView && (
+          <button
+            type="button"
+            className={`${plainButtonClass} min-w-9 justify-center px-0`}
+            onClick={rotateBoard}
+            aria-label="Rotate board"
+            title="Rotate board"
+          >
+            <FaSyncAlt aria-hidden="true" />
+          </button>
+        )}
+        <button
+          type="button"
+          className={`${placementButtonClass(cornerBoardView)} min-w-9 justify-center px-0`}
+          aria-pressed={cornerBoardView}
+          onClick={toggleCornerBoardView}
+          aria-label={cornerBoardView ? 'Show full board' : 'Show corner board only'}
+          title={cornerBoardView ? 'Show full board' : 'Show corner board only'}
+        >
+          {cornerBoardView ? <FaCompress aria-hidden="true" /> : <FaExpand aria-hidden="true" />}
+        </button>
 
         <button
           type="button"
