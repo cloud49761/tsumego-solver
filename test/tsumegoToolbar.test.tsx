@@ -36,7 +36,7 @@ describe('TsumegoToolbar board-first layout', () => {
 
     expect(html).toContain('data-tsumego-toolbar="collapsed"');
     expect(html).toContain('Open Tsumego / Problem Setup');
-    expect(html).toContain('Tsumego / Problem Setup');
+    expect(html).toContain('>Tsumego setup<');
     expect(html).toContain('Show hints');
     expect(html).toContain('Solve');
 
@@ -54,6 +54,8 @@ describe('TsumegoToolbar board-first layout', () => {
 
     expect(html).toContain('data-tsumego-toolbar="collapsed"');
     expect(html).toContain('Solve');
+    expect(html).toContain('>Tsumego setup<');
+    expect(html).toContain('flex-nowrap');
     expect(html).not.toContain('Show hints');
     expect(html).not.toContain('Hide hints');
   });

@@ -220,19 +220,21 @@ export const TsumegoToolbar: React.FC<{ isMobile?: boolean }> = ({ isMobile = fa
       {/* Slim in-flow rail: setup, hints and Solve never require the full
           panel's space, and the board's measured container stays unchanged
           whether setup is open or closed. */}
-      <div className="flex shrink-0 flex-wrap items-center gap-1.5" role="group" aria-label="Tsumego quick controls">
+      {/* Phones keep the rail on one row: the toggle label truncates instead
+          of wrapping Solve underneath when the PLACING badge appears. */}
+      <div className={`flex shrink-0 items-center gap-1.5 ${isMobile ? 'flex-nowrap' : 'flex-wrap'}`} role="group" aria-label="Tsumego quick controls">
         <button
           type="button"
-          className={`${plainButtonClass} mr-auto`}
+          className={`${plainButtonClass} mr-auto ${isMobile ? 'min-w-0' : ''}`}
           onClick={() => setExpanded((value) => !value)}
           aria-expanded={expanded}
           title={expanded ? 'Close Tsumego / Problem Setup' : 'Open Tsumego / Problem Setup'}
         >
-          <FaBrain aria-hidden="true" />
-          <span>Tsumego / Problem Setup</span>
-          <FaChevronDown aria-hidden="true" className={expanded ? 'rotate-180 opacity-70' : 'opacity-70'} />
+          <FaBrain aria-hidden="true" className="shrink-0" />
+          <span className="min-w-0 truncate">Tsumego setup</span>
+          <FaChevronDown aria-hidden="true" className={`shrink-0 ${expanded ? 'rotate-180 opacity-70' : 'opacity-70'}`} />
           {placementActive && (
-            <span className="rounded bg-[var(--ui-accent-soft)] px-1.5 py-0.5 text-[0.625rem] font-bold uppercase tracking-wide text-[var(--ui-accent)]">
+            <span className="shrink-0 rounded bg-[var(--ui-accent-soft)] px-1.5 py-0.5 text-[0.625rem] font-bold uppercase tracking-wide text-[var(--ui-accent)]">
               placing
             </span>
           )}
@@ -263,12 +265,12 @@ export const TsumegoToolbar: React.FC<{ isMobile?: boolean }> = ({ isMobile = fa
 
         <button
           type="button"
-          className="inline-flex min-h-9 items-center gap-2 rounded-md border border-[var(--ui-accent)] bg-[var(--ui-accent)] px-3 text-xs font-bold text-[var(--ui-accent-contrast)] transition-opacity not-disabled:hover:brightness-110 touch-manipulation disabled:cursor-wait disabled:opacity-70"
+          className="inline-flex min-h-9 shrink-0 items-center gap-2 rounded-md border border-[var(--ui-accent)] bg-[var(--ui-accent)] px-3 text-xs font-bold text-[var(--ui-accent-contrast)] transition-opacity not-disabled:hover:brightness-110 touch-manipulation disabled:cursor-wait disabled:opacity-70"
           onClick={() => void handleSolve()}
           disabled={solverBusy}
           title="Run KataGo on this custom position"
         >
-          <FaPlay aria-hidden="true" />
+          <FaPlay aria-hidden="true" className="shrink-0" />
           <span>{solverBusy ? 'Solving…' : 'Solve'}</span>
         </button>
       </div>
