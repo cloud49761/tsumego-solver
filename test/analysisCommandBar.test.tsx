@@ -146,6 +146,17 @@ describe('AnalysisCommandBar', () => {
     expect(styles).not.toContain('.analysis-command-bar-slot .analysis-command-bar__status--error {\n      display: none;');
   });
 
+  it('hides the phone command bar while a tsumego solution is showing', () => {
+    const layout = readFileSync('src/components/Layout.tsx', 'utf8');
+
+    // After Solve the board hints already say best move / win / score; the
+    // bar's two rows only duplicated them and ate board height. The slot's
+    // reserved height goes with it, so no blank band is left behind.
+    expect(layout).toContain('const hideMobileTsumegoCommandBar = isMobile && tsumegoHintsVisible;');
+    expect(layout).toContain("{!mobileContextToolActive && !hideMobileTsumegoCommandBar && <AnalysisCommandBar");
+    expect(layout).toContain('(showAnalysisCommandBar && !hideMobileTsumegoCommandBar)');
+  });
+
   it('keeps the phone metric strip on one scrollable row', () => {
     const styles = readFileSync('src/index.css', 'utf8');
 

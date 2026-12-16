@@ -359,6 +359,7 @@ export const Layout: React.FC = () => {
     toggleTeachMode,
     isTeachMode,
     regionOfInterest,
+    tsumegoHintsVisible,
     isSelectingRegionOfInterest,
     startSelectRegionOfInterest,
     cancelSelectRegionOfInterest,
@@ -450,6 +451,7 @@ export const Layout: React.FC = () => {
       toggleTeachMode: state.toggleTeachMode,
       isTeachMode: state.isTeachMode,
       regionOfInterest: state.regionOfInterest,
+      tsumegoHintsVisible: state.tsumegoHintsVisible,
       isSelectingRegionOfInterest: state.isSelectingRegionOfInterest,
       startSelectRegionOfInterest: state.startSelectRegionOfInterest,
       cancelSelectRegionOfInterest: state.cancelSelectRegionOfInterest,
@@ -1893,7 +1895,13 @@ export const Layout: React.FC = () => {
       typeof winRate === 'number' ||
       typeof scoreLead === 'number');
   const mobileContextToolActive = isMobile && (isEditMode || scoringMode);
-  const showBoardAnalysisCommandBar = showAnalysisCommandBar && !mobileContextToolActive;
+  // A solved tsumego on a phone already says best move / win / score on the
+  // board and in the setup panel; the analysis command bar's two rows only
+  // duplicate them and eat board height, so they stay hidden while the
+  // solution is showing. Desktop keeps its command bar.
+  const hideMobileTsumegoCommandBar = isMobile && tsumegoHintsVisible;
+  const showBoardAnalysisCommandBar =
+    showAnalysisCommandBar && !mobileContextToolActive && !hideMobileTsumegoCommandBar;
   const [boardToolOffsetY, setBoardToolOffsetY] = useState(12);
   const analysisCommandBarSlotClass = mobileContextToolActive
     ? 'analysis-command-bar-slot'
@@ -1901,7 +1909,7 @@ export const Layout: React.FC = () => {
     ? undefined
     : [
         'analysis-command-bar-slot',
-        settings.showAnalysisBar && (!isMobile || showAnalysisCommandBar)
+        settings.showAnalysisBar && (!isMobile || (showAnalysisCommandBar && !hideMobileTsumegoCommandBar))
           ? 'analysis-command-bar-slot--reserve'
           : '',
       ].filter(Boolean).join(' ');
@@ -4061,7 +4069,7 @@ export const Layout: React.FC = () => {
               ref={analysisCommandBarRef}
               className={analysisCommandBarSlotClass}
             >
-              {!mobileContextToolActive && <AnalysisCommandBar
+              {!mobileContextToolActive && !hideMobileTsumegoCommandBar && <AnalysisCommandBar
                 mode={mode}
                 isAnalysisMode={isAnalysisMode}
                 showLiveToggle={!topBarOpen}
