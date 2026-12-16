@@ -39,6 +39,8 @@ describe('mobile board alignment', () => {
   it('does not reserve an empty analysis-bar gap above the mobile board', () => {
     const layoutSource = readFileSync('src/components/Layout.tsx', 'utf8');
 
-    expect(layoutSource).toContain('settings.showAnalysisBar && (!isMobile || showAnalysisCommandBar)');
+    // The reserve follows the bar actually being shown: on mobile it is
+    // also held back while a tsumego solution hides the bar.
+    expect(layoutSource).toContain('settings.showAnalysisBar && (!isMobile || (showAnalysisCommandBar && !hideMobileTsumegoCommandBar))');
   });
 });
