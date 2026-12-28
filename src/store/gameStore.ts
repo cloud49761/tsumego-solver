@@ -1115,7 +1115,9 @@ export const useGameStore = create<GameStore>((set, get) => ({
   pinnedVariations: [],
 
   boardRotation: 0,
-  cornerBoardView: false,
+  // On by default: the app opens on the partial (corner) board; the toolbar
+  // button toggles back to the full board.
+  cornerBoardView: true,
   boardCornerQuadrant: 'top-right',
   regionOfInterest: null,
   isSelectingRegionOfInterest: false,

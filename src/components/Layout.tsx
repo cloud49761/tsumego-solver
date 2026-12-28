@@ -137,7 +137,7 @@ import { getMistakeNavigationAvailability } from '../utils/mistakeNavigation';
 import { ResignConfirmModal } from './ResignConfirmModal';
 import { AnalysisCacheClearConfirmModal } from './AnalysisCacheClearConfirmModal';
 import { getResignResult } from '../utils/resign';
-import { DESKTOP_LAYOUT_MEDIA, isDesktopLayoutSize, isDesktopLayoutViewport, isMobileLayoutViewport } from '../utils/responsiveLayout';
+import { DESKTOP_LAYOUT_MEDIA, isDesktopLayoutSize, isDesktopLayoutViewport } from '../utils/responsiveLayout';
 import { readLocalStorage, writeLocalStorage } from '../utils/storage';
 import { getMediaQueryList, subscribeMediaQueryList } from '../utils/mediaQuery';
 import { PREFERS_DARK_MEDIA_QUERY, getResolvedUiTheme } from '../utils/uiThemes';
@@ -600,12 +600,8 @@ export const Layout: React.FC = () => {
     return readLocalStorage('web-katrain:bottom_bar_open:v1') !== 'false';
   });
   const layoutShortcutLabels = useShortcutLabels(LAYOUT_SHORTCUT_IDS);
-  const [mobileHomeOpen, setMobileHomeOpen] = useState(() => {
-    if (typeof window === 'undefined') return false;
-    // Embedded studies should open on the board, with the menu still available.
-    if (window.self !== window.top) return false;
-    return isMobileLayoutViewport() && readLocalStorage(MOBILE_HOME_DISMISSED_KEY) !== 'true';
-  });
+  // The home screen never opens by itself; it stays one tap away in the menu.
+  const [mobileHomeOpen, setMobileHomeOpen] = useState(false);
   // Decided once, on the first render, before anything has had a chance to
   // save settings: a first visit that has already changed one would otherwise
   // read as a returning player's.
@@ -617,10 +613,9 @@ export const Layout: React.FC = () => {
     });
   });
   // 'first-run' is the visit that asks; 'reopened' is someone asking again from
-  // Settings or the palette, where leaving changes nothing.
-  const [firstRunChooser, setFirstRunChooser] = useState<'first-run' | 'reopened' | null>(
-    () => (firstRunDecision === 'show' ? 'first-run' : null)
-  );
+  // Settings or the palette, where leaving changes nothing. The question is
+  // never opened on load -- only from those two places.
+  const [firstRunChooser, setFirstRunChooser] = useState<'first-run' | 'reopened' | null>(null);
   useEffect(() => {
     // Recorded for the next load: by then this one will have saved settings,
     // and without a note a newcomer who left unanswered would look like a
