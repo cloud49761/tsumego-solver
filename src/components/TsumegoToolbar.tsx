@@ -107,10 +107,10 @@ export const TsumegoToolbar: React.FC<{ isMobile?: boolean }> = ({ isMobile = fa
     shallow
   );
 
-  // Board first: keep only a slim rail in the layout. Full problem-setup
-  // controls open in a reversible overlay instead of shrinking the board.
-  // Phones and desktop both start collapsed; composing a problem is one click
-  // away without permanently spending board space on wrapped controls.
+  // Board first on phones: a slim rail, the quick-actions row and a reversible
+  // overlay with the full setup. Desktop shows that full setup in a permanent
+  // in-flow panel above the board instead -- always reachable without a click,
+  // and it pushes the board down rather than floating over the stones.
   const [expanded, setExpanded] = React.useState(false);
   const [solving, setSolving] = React.useState(false);
   const [solveError, setSolveError] = React.useState<string | null>(null);
@@ -224,30 +224,33 @@ export const TsumegoToolbar: React.FC<{ isMobile?: boolean }> = ({ isMobile = fa
   return (
     <div
       className="relative w-full shrink-0 px-1 pb-1"
-      data-tsumego-toolbar={expanded ? 'expanded' : 'collapsed'}
+      data-tsumego-toolbar={isMobile ? (expanded ? 'expanded' : 'collapsed') : 'inline'}
     >
-      {/* Slim in-flow rail: setup, hints and Solve never require the full
-          panel's space, and the board's measured container stays unchanged
-          whether setup is open or closed. */}
+      {/* Slim in-flow rail: hints, the corner view and Solve sit apart from
+          the setup panel. Phones keep the expander here because their setup
+          opens as an overlay; desktop's panel below is permanent, so the board
+          simply sizes around it. */}
       {/* Phones keep the rail on one row: the toggle label truncates instead
           of wrapping Solve underneath when the PLACING badge appears. */}
       <div className={`flex shrink-0 items-center gap-1.5 ${isMobile ? 'flex-nowrap' : 'flex-wrap'}`} role="group" aria-label="Tsumego quick controls">
-        <button
-          type="button"
-          className={`${plainButtonClass} mr-auto ${isMobile ? 'min-w-0' : ''}`}
-          onClick={() => setExpanded((value) => !value)}
-          aria-expanded={expanded}
-          title={expanded ? 'Close Tsumego / Problem Setup' : 'Open Tsumego / Problem Setup'}
-        >
-          <FaBrain aria-hidden="true" className="shrink-0" />
-          <span className="min-w-0 truncate">Tsumego setup</span>
-          <FaChevronDown aria-hidden="true" className={`shrink-0 ${expanded ? 'rotate-180 opacity-70' : 'opacity-70'}`} />
-          {placementActive && (
-            <span className="shrink-0 rounded bg-[var(--ui-accent-soft)] px-1.5 py-0.5 text-[0.625rem] font-bold uppercase tracking-wide text-[var(--ui-accent)]">
-              placing
-            </span>
-          )}
-        </button>
+        {isMobile && (
+          <button
+            type="button"
+            className={`${plainButtonClass} mr-auto min-w-0`}
+            onClick={() => setExpanded((value) => !value)}
+            aria-expanded={expanded}
+            title={expanded ? 'Close Tsumego / Problem Setup' : 'Open Tsumego / Problem Setup'}
+          >
+            <FaBrain aria-hidden="true" className="shrink-0" />
+            <span className="min-w-0 truncate">Tsumego setup</span>
+            <FaChevronDown aria-hidden="true" className={`shrink-0 ${expanded ? 'rotate-180 opacity-70' : 'opacity-70'}`} />
+            {placementActive && (
+              <span className="shrink-0 rounded bg-[var(--ui-accent-soft)] px-1.5 py-0.5 text-[0.625rem] font-bold uppercase tracking-wide text-[var(--ui-accent)]">
+                placing
+              </span>
+            )}
+          </button>
+        )}
 
         {/* Phones keep the hints toggle inside the expanded setup panel:
             Solve already turns hints on, so the rail button only spent
@@ -255,7 +258,7 @@ export const TsumegoToolbar: React.FC<{ isMobile?: boolean }> = ({ isMobile = fa
         {!isMobile && (
           <button
             type="button"
-            className={placementButtonClass(tsumegoHintsVisible)}
+            className={`${placementButtonClass(tsumegoHintsVisible)} ml-auto`}
             aria-pressed={tsumegoHintsVisible}
             onClick={() => setTsumegoHintsVisible(!tsumegoHintsVisible)}
             disabled={!analysis}
@@ -359,11 +362,15 @@ export const TsumegoToolbar: React.FC<{ isMobile?: boolean }> = ({ isMobile = fa
         </div>
       )}
 
-      {expanded && (
+      {(isMobile ? expanded : true) && (
         <section
-          className="absolute inset-x-0 top-full z-50 mt-1 max-h-[60vh] overflow-y-auto rounded-md border border-[var(--ui-border)] bg-[var(--ui-surface)] px-1.5 py-1.5 shadow-2xl"
+          className={
+            isMobile
+              ? 'absolute inset-x-0 top-full z-50 mt-1 max-h-[60vh] overflow-y-auto rounded-md border border-[var(--ui-border)] bg-[var(--ui-surface)] px-1.5 py-1.5 shadow-2xl'
+              : 'mt-1 rounded-md border border-[var(--ui-border)] bg-[var(--ui-surface)] px-1.5 py-1.5'
+          }
           aria-label="Tsumego / Problem Setup"
-          data-tsumego-panel="overlay"
+          data-tsumego-panel={isMobile ? 'overlay' : 'inline'}
         >
       <div className="flex flex-wrap items-center gap-1.5">
         <div className="mr-1 flex min-h-9 items-center gap-1.5 text-xs font-bold text-[var(--ui-text)]">
@@ -462,44 +469,49 @@ export const TsumegoToolbar: React.FC<{ isMobile?: boolean }> = ({ isMobile = fa
           ))}
         </div>
 
-        <div className="ml-auto flex items-center gap-1">
-          <button
-            type="button"
-            className={placementButtonClass(tsumegoHintsVisible)}
-            aria-pressed={tsumegoHintsVisible}
-            onClick={() => setTsumegoHintsVisible(!tsumegoHintsVisible)}
-            disabled={!analysis}
-            title={
-              analysis
-                ? tsumegoHintsVisible
-                  ? 'Hide the solved candidate marks on the board'
-                  : 'Show the solved candidate marks on the board'
-                : 'Solve the position first'
-            }
-          >
-            {tsumegoHintsVisible ? <FaEyeSlash aria-hidden="true" /> : <FaEye aria-hidden="true" />}
-            <span>{tsumegoHintsVisible ? 'Hide hints' : 'Show hints'}</span>
-          </button>
-          <button
-            type="button"
-            className="inline-flex min-h-9 items-center gap-2 rounded-md border border-[var(--ui-accent)] bg-[var(--ui-accent)] px-3 text-xs font-bold text-[var(--ui-accent-contrast)] transition-opacity not-disabled:hover:brightness-110 touch-manipulation disabled:cursor-wait disabled:opacity-70"
-            onClick={() => void handleSolve()}
-            disabled={solverBusy}
-            title="Run KataGo on this custom position"
-          >
-            <FaPlay aria-hidden="true" />
-            <span>{solverBusy ? 'Solving…' : 'Solve'}</span>
-          </button>
-          <button
-            type="button"
-            className="inline-flex min-h-9 min-w-9 items-center justify-center rounded-md border border-[var(--ui-border)] bg-[var(--ui-surface)] text-[var(--ui-text-muted)] transition-colors hover:bg-[var(--ui-surface-2)] hover:text-[var(--ui-text)] touch-manipulation"
-            onClick={closeToolbar}
-            aria-label="Close and stop placing stones"
-            title="Close and stop placing stones"
-          >
-            <FaTimes aria-hidden="true" />
-          </button>
-        </div>
+        {/* Phones only: their rail has no hints toggle and the overlay needs
+            its own close affordance. Desktop keeps hints and Solve in the rail
+            above, so the permanent panel holds just the composing controls. */}
+        {isMobile && (
+          <div className="ml-auto flex items-center gap-1">
+            <button
+              type="button"
+              className={placementButtonClass(tsumegoHintsVisible)}
+              aria-pressed={tsumegoHintsVisible}
+              onClick={() => setTsumegoHintsVisible(!tsumegoHintsVisible)}
+              disabled={!analysis}
+              title={
+                analysis
+                  ? tsumegoHintsVisible
+                    ? 'Hide the solved candidate marks on the board'
+                    : 'Show the solved candidate marks on the board'
+                  : 'Solve the position first'
+              }
+            >
+              {tsumegoHintsVisible ? <FaEyeSlash aria-hidden="true" /> : <FaEye aria-hidden="true" />}
+              <span>{tsumegoHintsVisible ? 'Hide hints' : 'Show hints'}</span>
+            </button>
+            <button
+              type="button"
+              className="inline-flex min-h-9 items-center gap-2 rounded-md border border-[var(--ui-accent)] bg-[var(--ui-accent)] px-3 text-xs font-bold text-[var(--ui-accent-contrast)] transition-opacity not-disabled:hover:brightness-110 touch-manipulation disabled:cursor-wait disabled:opacity-70"
+              onClick={() => void handleSolve()}
+              disabled={solverBusy}
+              title="Run KataGo on this custom position"
+            >
+              <FaPlay aria-hidden="true" />
+              <span>{solverBusy ? 'Solving…' : 'Solve'}</span>
+            </button>
+            <button
+              type="button"
+              className="inline-flex min-h-9 min-w-9 items-center justify-center rounded-md border border-[var(--ui-border)] bg-[var(--ui-surface)] text-[var(--ui-text-muted)] transition-colors hover:bg-[var(--ui-surface-2)] hover:text-[var(--ui-text)] touch-manipulation"
+              onClick={closeToolbar}
+              aria-label="Close and stop placing stones"
+              title="Close and stop placing stones"
+            >
+              <FaTimes aria-hidden="true" />
+            </button>
+          </div>
+        )}
       </div>
 
       <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[0.6875rem] text-[var(--ui-text-muted)]">
