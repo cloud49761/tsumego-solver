@@ -18,7 +18,6 @@ import { useGameStore } from '../store/gameStore';
 import type { BoardSize, Player, TsumegoPlacementMode } from '../types';
 import { formatBoardMoveLabel } from '../lib/gtp';
 import {
-  formatCandidateScore,
   formatCandidateVisits,
   formatCandidateWinRate,
 } from '../utils/candidateMoveFormat';
@@ -129,10 +128,6 @@ export const TsumegoToolbar: React.FC<{ isMobile?: boolean }> = ({ isMobile = fa
 
   const boardSize = board.length;
   const placementActive = tsumegoPlacement !== 'off';
-  const stoneCount = React.useMemo(
-    () => board.reduce((total, row) => total + row.reduce((count, cell) => count + (cell ? 1 : 0), 0), 0),
-    [board]
-  );
 
   const analysis = analysisData;
   const bestMove = React.useMemo(() => {
@@ -140,10 +135,6 @@ export const TsumegoToolbar: React.FC<{ isMobile?: boolean }> = ({ isMobile = fa
     if (moves.length === 0) return null;
     return [...moves].sort((a, b) => a.order - b.order)[0] ?? null;
   }, [analysis]);
-  const topCandidates = React.useMemo(
-    () => (analysis?.moves ?? []).slice().sort((a, b) => a.order - b.order).slice(0, 5),
-    [analysis]
-  );
 
   const regionLabel = React.useMemo(() => {
     if (!regionOfInterest) return null;
@@ -207,6 +198,9 @@ export const TsumegoToolbar: React.FC<{ isMobile?: boolean }> = ({ isMobile = fa
       await solveTsumegoPosition();
     } catch (error) {
       setSolveError(error instanceof Error ? error.message : 'The engine could not analyze this position.');
+      // Phones keep the result/error tray inside the setup overlay; open it so
+      // a failed Solve from the collapsed rail is not silent.
+      if (isMobile) setExpanded(true);
     } finally {
       setSolving(false);
     }
@@ -332,12 +326,6 @@ export const TsumegoToolbar: React.FC<{ isMobile?: boolean }> = ({ isMobile = fa
         </div>
       )}
 
-      {solveError && (
-        <div className="mt-1 rounded border border-[var(--ui-danger,var(--ui-warning))] bg-[var(--ui-surface-2)] px-2 py-1 text-[0.6875rem] text-[var(--ui-warning)]" role="alert">
-          {solveError}
-        </div>
-      )}
-
       {(isMobile ? expanded : true) && (
         <section
           className={
@@ -396,6 +384,35 @@ export const TsumegoToolbar: React.FC<{ isMobile?: boolean }> = ({ isMobile = fa
           ))}
         </div>
 
+        {/* Board view sits beside the board-size buttons rather than out at
+            the far right with Solve: rotate cycles the corner quadrant while
+            corner view is on, and the toggle swaps full board / corner board. */}
+        {!isMobile && (
+          <div className="flex items-center gap-1" role="group" aria-label="Board view">
+            {cornerBoardView && (
+              <button
+                type="button"
+                className={`${plainButtonClass} min-w-9 justify-center px-0`}
+                onClick={rotateCornerQuadrant}
+                aria-label="Rotate corner"
+                title="Rotate corner"
+              >
+                <FaSyncAlt aria-hidden="true" />
+              </button>
+            )}
+            <button
+              type="button"
+              className={`${placementButtonClass(cornerBoardView)} min-w-9 justify-center px-0`}
+              aria-pressed={cornerBoardView}
+              onClick={toggleCornerBoardView}
+              aria-label={cornerBoardView ? 'Show full board' : 'Show corner board only'}
+              title={cornerBoardView ? 'Show full board' : 'Show corner board only'}
+            >
+              {cornerBoardView ? <FaCompress aria-hidden="true" /> : <FaExpand aria-hidden="true" />}
+            </button>
+          </div>
+        )}
+
         <div className="flex flex-wrap items-center gap-1" role="group" aria-label="Engine area">
           <span className="text-[0.625rem] font-semibold uppercase tracking-wide text-[var(--ui-text-muted)]">Area</span>
           <button
@@ -440,13 +457,13 @@ export const TsumegoToolbar: React.FC<{ isMobile?: boolean }> = ({ isMobile = fa
           ))}
         </div>
 
-        {/* Desktop: the actions that used to sit on a rail above the panel fill
-            the free right-hand end of the same row, pushed right by ml-auto
-            and wrapping onto the next line only when the column gets narrow. */}
+        {/* Desktop actions fill the free right-hand end of the same row,
+            pushed right by ml-auto and wrapping onto the next line only when
+            the column gets narrow. */}
         {!isMobile && (
           <>
             <span className="mx-1 hidden h-6 w-px bg-[var(--ui-border)] sm:inline-block" aria-hidden="true" />
-            <div className="ml-auto flex flex-wrap items-center gap-1" role="group" aria-label="Tsumego solve and board view">
+            <div className="ml-auto flex flex-wrap items-center gap-1" role="group" aria-label="Tsumego solve actions">
               <button
                 type="button"
                 className={placementButtonClass(tsumegoHintsVisible)}
@@ -463,27 +480,6 @@ export const TsumegoToolbar: React.FC<{ isMobile?: boolean }> = ({ isMobile = fa
               >
                 {tsumegoHintsVisible ? <FaEyeSlash aria-hidden="true" /> : <FaEye aria-hidden="true" />}
                 <span>{tsumegoHintsVisible ? 'Hide hints' : 'Show hints'}</span>
-              </button>
-              {cornerBoardView && (
-                <button
-                  type="button"
-                  className={`${plainButtonClass} min-w-9 justify-center px-0`}
-                  onClick={rotateCornerQuadrant}
-                  aria-label="Rotate corner"
-                  title="Rotate corner"
-                >
-                  <FaSyncAlt aria-hidden="true" />
-                </button>
-              )}
-              <button
-                type="button"
-                className={`${placementButtonClass(cornerBoardView)} min-w-9 justify-center px-0`}
-                aria-pressed={cornerBoardView}
-                onClick={toggleCornerBoardView}
-                aria-label={cornerBoardView ? 'Show full board' : 'Show corner board only'}
-                title={cornerBoardView ? 'Show full board' : 'Show corner board only'}
-              >
-                {cornerBoardView ? <FaCompress aria-hidden="true" /> : <FaExpand aria-hidden="true" />}
               </button>
               <button
                 type="button"
@@ -544,68 +540,45 @@ export const TsumegoToolbar: React.FC<{ isMobile?: boolean }> = ({ isMobile = fa
         )}
       </div>
 
-      <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[0.6875rem] text-[var(--ui-text-muted)]">
-        <span>
-          {isSelectingRegionOfInterest
-            ? 'Drag a rectangle on the board to limit where the engine may play. Press Esc to cancel.'
-            : placementActive
-              ? `Click intersections to ${tsumegoPlacement === 'remove' ? 'clear stones' : `place ${tsumegoPlacement} stones`}. Clicking the active stone button again stops placing.`
-              : 'Choose Black, White or Remove, then click the board to compose the problem.'}
-        </span>
-        <span className="font-mono text-[var(--ui-text)]">{stoneCount} stones · {boardSize}×{boardSize}</span>
-        {regionLabel && <span>Engine area {regionLabel}</span>}
-        <span>{sideToMoveLabel} to play</span>
-      </div>
-
-      {analysis ? (
-        <div className="mt-1.5 space-y-1.5" data-tsumego-results="true">
-          <div className="flex flex-wrap items-center gap-2 text-[0.6875rem]">
-            <span className="rounded border border-[var(--ui-border)] bg-[var(--ui-surface-2)] px-2 py-1">
+      {/* Fixed-height results tray. Its footprint exists before Solve and after
+          it, so the board (sized from the space left below the toolbar) never
+          resizes when results arrive; errors swap into the same line. */}
+      <div className="mt-1.5 h-8" data-tsumego-results-tray="true">
+        {solveError ? (
+          <div
+            className="flex h-8 items-center overflow-hidden rounded border border-[var(--ui-danger,var(--ui-warning))] bg-[var(--ui-surface-2)] px-2 text-[0.6875rem] text-[var(--ui-warning)]"
+            role="alert"
+            title={solveError}
+          >
+            <span className="truncate">{solveError}</span>
+          </div>
+        ) : analysis ? (
+          <div
+            className="flex h-8 flex-nowrap items-center gap-2 overflow-x-auto text-[0.6875rem] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            data-tsumego-results="true"
+          >
+            <span className="shrink-0 whitespace-nowrap rounded border border-[var(--ui-border)] bg-[var(--ui-surface-2)] px-2 py-1">
               <span className="text-[var(--ui-text-muted)]">Best move </span>
               <strong className="font-mono text-sm text-[var(--ui-text)]">
                 {bestMove ? formatBoardMoveLabel(bestMove, boardSize) : '—'}
               </strong>
             </span>
-            <span className="rounded border border-[var(--ui-border)] bg-[var(--ui-surface-2)] px-2 py-1">
+            <span className="shrink-0 whitespace-nowrap rounded border border-[var(--ui-border)] bg-[var(--ui-surface-2)] px-2 py-1">
               <span className="text-[var(--ui-text-muted)]">{sideToMoveLabel} win </span>
               <strong className="text-[var(--ui-text)]">{formatCandidateWinRate(sideToMoveWinRate ?? undefined)}</strong>
               <span className="text-[var(--ui-text-muted)]"> · Black {formatCandidateWinRate(analysis.rootWinRate)}</span>
             </span>
-            <span className="rounded border border-[var(--ui-border)] bg-[var(--ui-surface-2)] px-2 py-1">
+            <span className="shrink-0 whitespace-nowrap rounded border border-[var(--ui-border)] bg-[var(--ui-surface-2)] px-2 py-1">
               <span className="text-[var(--ui-text-muted)]">Score lead </span>
               <strong className="text-[var(--ui-text)]">{formatReadableScoreLead(analysis.rootScoreLead)}</strong>
             </span>
-            <span className="rounded border border-[var(--ui-border)] bg-[var(--ui-surface-2)] px-2 py-1">
+            <span className="shrink-0 whitespace-nowrap rounded border border-[var(--ui-border)] bg-[var(--ui-surface-2)] px-2 py-1">
               <span className="text-[var(--ui-text-muted)]">Visits </span>
               <strong className="text-[var(--ui-text)]">{formatCandidateVisits(analysis.rootVisits)}</strong>
             </span>
           </div>
-
-          <div className="flex flex-wrap items-center gap-1.5" aria-label="Top candidate moves">
-            <span className="text-[0.625rem] font-semibold uppercase tracking-wide text-[var(--ui-text-muted)]">Top candidates</span>
-            {topCandidates.map((move, index) => (
-              <span
-                key={`${move.x},${move.y},${index}`}
-                className="inline-flex items-center gap-1.5 rounded border border-[var(--ui-border)] bg-[var(--ui-surface-2)] px-2 py-0.5 font-mono text-[0.6875rem] text-[var(--ui-text)]"
-                title={`${move.visits} visits, Black win rate ${formatCandidateWinRate(move.winRate)}, score ${formatCandidateScore(move.scoreLead)}`}
-              >
-                <span className="text-[var(--ui-accent)]">#{index + 1}</span>
-                <strong>{formatBoardMoveLabel(move, boardSize)}</strong>
-                <span className="text-[var(--ui-text-muted)]">B {formatCandidateWinRate(move.winRate)}</span>
-                <span className="text-[var(--ui-text-muted)]">{formatCandidateScore(move.scoreLead)}</span>
-              </span>
-            ))}
-            {topCandidates.length === 0 && <span className="text-[0.6875rem] text-[var(--ui-text-muted)]">No candidate moves returned.</span>}
-            <span className="text-[0.625rem] text-[var(--ui-text-muted)]">
-              {tsumegoHintsVisible ? 'Shown as labelled circles on the board.' : 'Use Show hints to draw them on the board.'}
-            </span>
-          </div>
-        </div>
-      ) : (
-        <div className="mt-1 text-[0.6875rem] text-[var(--ui-text-muted)]">
-          {isMobile ? '' : 'Compose the position, choose who plays next, then press Solve.'}
-        </div>
-      )}
+        ) : null}
+      </div>
         </section>
       )}
     </div>
