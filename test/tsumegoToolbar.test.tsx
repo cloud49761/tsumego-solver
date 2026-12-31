@@ -38,7 +38,7 @@ vi.mock('../src/store/gameStore', () => ({
 const { TsumegoToolbar } = await import('../src/components/TsumegoToolbar');
 
 describe('TsumegoToolbar board-first layout', () => {
-  it('shows the full setup in a permanent in-flow panel on desktop', () => {
+  it('shows the setup controls and actions in one permanent panel on desktop', () => {
     mockCorner.value = false;
     const html = renderToStaticMarkup(<TsumegoToolbar />);
 
@@ -49,13 +49,22 @@ describe('TsumegoToolbar board-first layout', () => {
     expect(html).toContain('Clear board');
     expect(html).toContain('Limit area');
     expect(html).toContain('aria-label="Who plays next"');
-    // The rail keeps the actions that are not part of composing a problem.
-    expect(html).toContain('Show hints');
-    expect(html).toContain('Solve');
-    expect(html).toContain('aria-label="Show corner board only"');
+
+    // Hints, corner view and Solve share the panel instead of sitting on a
+    // separate rail above it.
+    const panel = html.slice(html.indexOf('data-tsumego-panel="inline"'));
+    expect(panel).toContain('aria-label="Tsumego solve and board view"');
+    expect(panel).toContain('Show hints');
+    expect(panel).toContain('Solve');
+    expect(panel).toContain('aria-label="Show corner board only"');
     expect(html).not.toContain('aria-label="Rotate corner"');
 
-    // No expander, no overlay and no phone quick row on the desktop shell.
+    // The heading is gone; the section keeps its accessible name.
+    expect(html).not.toContain('>Tsumego / Problem Setup<');
+    expect(html).toContain('aria-label="Tsumego / Problem Setup"');
+
+    // No phone rail, expander, overlay or quick row on the desktop shell.
+    expect(html).not.toContain('aria-label="Tsumego quick controls"');
     expect(html).not.toContain('aria-expanded');
     expect(html).not.toContain('Open Tsumego / Problem Setup');
     expect(html).not.toContain('data-tsumego-panel="overlay"');

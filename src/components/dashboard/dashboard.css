@@ -374,6 +374,16 @@
   container: boardcol / inline-size;
 }
 
+/* Tsumego / problem setup strip. It lives in the board column rather than in
+   the square board frame, so the composing controls and Solve actions share a
+   single row across the full column (the board frame is height-bound and much
+   narrower on a wide window) instead of wrapping inside the square. */
+.wk-dashboard .tsumego-dock {
+  flex: none;
+  min-width: 0;
+  padding: 8px 12px 0;
+}
+
 /* Game-info strip */
 .wk-dashboard .gamestrip {
   display: flex; align-items: center; gap: 10px;

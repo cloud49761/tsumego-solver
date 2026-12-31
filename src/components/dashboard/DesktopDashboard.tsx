@@ -43,6 +43,7 @@ type EngineState = 'ready' | 'running' | 'loading' | 'error';
 interface DesktopDashboardProps {
   // ---- slots (heavy components, read from the store themselves) ----
   board: React.ReactNode;
+  boardToolbar?: React.ReactNode;
   boardControls?: React.ReactNode;
 
   // ---- game meta ----
@@ -260,6 +261,7 @@ const DASHBOARD_OVERLAY_NAMES: Record<DashboardOverlayKey, string> = {
 export const DesktopDashboard: React.FC<DesktopDashboardProps> = (props) => {
   const {
     board,
+    boardToolbar,
     boardControls,
     blackName, whiteName, blackRank, whiteRank,
     capturedBlack, capturedWhite, komi, boardSize, handicap, rules, result,
@@ -829,6 +831,12 @@ export const DesktopDashboard: React.FC<DesktopDashboardProps> = (props) => {
               </>
             )}
           </div>
+          )}
+
+          {boardToolbar && (
+            <div className="tsumego-dock" data-dashboard-tsumego-dock="true">
+              {boardToolbar}
+            </div>
           )}
 
           <div className="board-stage" data-board-tooltip-boundary="true">

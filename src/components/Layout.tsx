@@ -3685,7 +3685,6 @@ export const Layout: React.FC = () => {
           <DesktopDashboard
             board={
               <div className="relative flex h-full min-h-0 w-full min-w-0 flex-col">
-                <TsumegoToolbar />
                 <div className="relative flex min-h-0 w-full min-w-0 flex-1">
                   <GoBoard
                     hoveredMove={activeHoverMove}
@@ -3705,6 +3704,7 @@ export const Layout: React.FC = () => {
                 </div>
               </div>
             }
+            boardToolbar={<TsumegoToolbar />}
             boardControls={
               <>
                 {/* Edit and scoring are mutually exclusive; hide the idle launcher for
